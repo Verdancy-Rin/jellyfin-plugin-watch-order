@@ -1,7 +1,7 @@
 ---
 name: "Watch Order"
 guid: "760c9732-e114-481f-b6c9-5a2a169111c1"
-version: "1.3.0.0"
+version: "1.3.1.0"
 targetAbi: "12.1.0.0"
 framework: "net10.0"
 owner: "Verdancy-Rin"
@@ -16,10 +16,4 @@ imageUrl: "https://raw.githubusercontent.com/Verdancy-Rin/jellyfin-plugin-watch-
 artifacts:
   - "Jellyfin.Plugin.WatchOrder.dll"
 changelog: |
-  - New: a redesigned Dashboard page. A side menu splits it into Orders, Add orders and Settings, and it remembers where you were.
-  - Orders opens with totals at a glance (orders, people watching, missing items, updates available), then each order with its artwork, its size, a bar of how much of it is in your library, and who's watching. Each order's menu can update it, open it in the web app, export it or delete it, and a filter appears once you have a few orders.
-  - Add orders puts New order, Import (drop a file, paste a link or the file itself) and Ready-made orders in one place. Ready-made orders can be filtered and searched.
-  - Settings are grouped into panels, with options that depend on another greyed out until it's on, a preview of where the Watch Orders button goes, and a save bar with Discard.
-  - The order editor has a clearer header and save bar that shows when you have unsaved changes, a preview of the order's artwork, Find for long orders, Jump to for sections, and Export that includes unsaved changes. Leaving with unsaved changes asks first.
-  - The page header shows the plugin's version, whether the web app pages are working, and a notice with the repository to add if File Transformation is missing.
-  - A new plugin image.
+  - Fixed: an order's ⋮ menu was cut off at the bottom of the Dashboard's list, hiding "Delete order" on the last order. It now opens upwards when there isn't room below.

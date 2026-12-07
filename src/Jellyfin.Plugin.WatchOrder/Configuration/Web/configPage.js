@@ -699,6 +699,18 @@ export default function (view) {
             <hr>
             <button type="button" role="menuitem" class="wo-danger" data-delete="${esc(id)}"><span class="material-icons delete_outline" aria-hidden="true"></span><span>Delete order</span></button>`;
         button.after(menu);
+        // Opens upwards when there isn't room below (the last rows), so the page doesn't cut it off: the window's
+        // bottom, or the bottom of whatever clips the page (Jellyfin's content area does).
+        let bottom = window.innerHeight;
+        for (let el = button.parentElement; el; el = el.parentElement) {
+            if (getComputedStyle(el).overflowY !== 'visible') {
+                bottom = Math.min(bottom, el.getBoundingClientRect().bottom);
+                break;
+            }
+        }
+        const room = button.getBoundingClientRect();
+        const height = menu.getBoundingClientRect().height;
+        menu.classList.toggle('wo-menu-up', bottom - room.bottom < height + 12 && room.top > height + 12);
         button.setAttribute('aria-expanded', 'true');
         menu.querySelector('button').focus();
     }
