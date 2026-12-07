@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Jellyfin.Plugin.WatchOrder.Models;
 using Jellyfin.Plugin.WatchOrder.Parsing;
 using MediaBrowser.Common.Configuration;
@@ -12,10 +13,13 @@ namespace Jellyfin.Plugin.WatchOrder.Services;
 /// <summary>Where an order on this server came from, so updates can be offered without overwriting local edits.</summary>
 public sealed class OrderOrigin
 {
-    /// <summary>Gets or sets <c>ReadyMade</c> (bundled with the plugin) or <c>Link</c> (imported from a link).</summary>
+    /// <summary>
+    /// Gets or sets <c>ReadyMade</c> (bundled with the plugin), <c>Link</c> (imported from a link) or <c>File</c>
+    /// (imported from a file, or pasted, that names where it's published in <c>source</c>).
+    /// </summary>
     public string Kind { get; set; } = "ReadyMade";
 
-    /// <summary>Gets or sets the link it was imported from, for <c>Link</c>.</summary>
+    /// <summary>Gets or sets the link to check for updates: the link it was imported from, or its <c>source</c>.</summary>
     public string? Url { get; set; }
 
     /// <summary>Gets or sets the order's version when it was added.</summary>
@@ -26,6 +30,23 @@ public sealed class OrderOrigin
 
     /// <summary>Gets or sets when it was added (UTC).</summary>
     public DateTime AddedAt { get; set; }
+
+    /// <summary>Gets or sets the version the link had when it was last checked, for <c>Link</c> and <c>File</c>.</summary>
+    public int? LatestVersion { get; set; }
+
+    /// <summary>Gets or sets when the link was last checked (UTC), for <c>Link</c> and <c>File</c>.</summary>
+    public DateTime? CheckedAt { get; set; }
+
+    /// <summary>Gets or sets why the last check of the link failed, or null when it worked.</summary>
+    public string? CheckError { get; set; }
+
+    /// <summary>Gets whether the order is checked for updates at a link (imported from one, or naming its source).</summary>
+    [JsonIgnore]
+    public bool HasLink => Kind is "Link" or "File" && !string.IsNullOrWhiteSpace(Url);
+
+    /// <summary>Gets whether the link has a newer version than the one added.</summary>
+    [JsonIgnore]
+    public bool LinkUpdateAvailable => HasLink && LatestVersion > Version;
 }
 
 /// <summary>
@@ -65,8 +86,8 @@ public class OrderOriginStore
 
     /// <summary>Records where an order came from, as it is now.</summary>
     /// <param name="definition">The order as saved.</param>
-    /// <param name="kind"><c>ReadyMade</c> or <c>Link</c>.</param>
-    /// <param name="url">The link, for <c>Link</c>.</param>
+    /// <param name="kind"><c>ReadyMade</c>, <c>Link</c> or <c>File</c>.</param>
+    /// <param name="url">The link to check for updates, for <c>Link</c> and <c>File</c>.</param>
     public void Set(WatchOrderDefinition definition, string kind, string? url)
     {
         Load()[definition.Id] = new OrderOrigin
@@ -76,6 +97,35 @@ public class OrderOriginStore
             Version = definition.Version ?? 1,
             Hash = HashOf(definition),
             AddedAt = DateTime.UtcNow
+        };
+        Save();
+    }
+
+    /// <summary>Gets every order's origin.</summary>
+    /// <returns>Order id and origin pairs.</returns>
+    public IReadOnlyList<KeyValuePair<string, OrderOrigin>> All() => Load().ToList();
+
+    /// <summary>Records the result of checking an order's link for a newer version.</summary>
+    /// <param name="orderId">The order id.</param>
+    /// <param name="latestVersion">The version at the link, or null when the check failed (the last known one is kept).</param>
+    /// <param name="error">Why the check failed, or null.</param>
+    public void RecordCheck(string orderId, int? latestVersion, string? error)
+    {
+        if (!Load().TryGetValue(orderId, out var origin))
+        {
+            return;
+        }
+
+        Load()[orderId] = new OrderOrigin
+        {
+            Kind = origin.Kind,
+            Url = origin.Url,
+            Version = origin.Version,
+            Hash = origin.Hash,
+            AddedAt = origin.AddedAt,
+            LatestVersion = latestVersion ?? origin.LatestVersion,
+            CheckedAt = DateTime.UtcNow,
+            CheckError = error
         };
         Save();
     }

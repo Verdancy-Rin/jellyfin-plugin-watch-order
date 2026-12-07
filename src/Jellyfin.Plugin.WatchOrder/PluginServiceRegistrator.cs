@@ -25,6 +25,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<OrderOriginStore>();
         serviceCollection.AddSingleton<ReadyMadeOrders>();
         serviceCollection.AddSingleton<OrderLinks>();
+        serviceCollection.AddSingleton<OrderUpdates>();
         serviceCollection.AddSingleton<OrderImageStore>();
 
         // Keeps the server's copy of each order's picture in line with its image link.

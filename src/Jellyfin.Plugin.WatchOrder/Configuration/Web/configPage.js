@@ -8,7 +8,7 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export default function (view) {
     const $ = (sel) => view.querySelector(sel);
-    const settingsFields = ['ShowInWebApp', 'ButtonLocation', 'LibraryBarPosition', 'ShowHomeRow', 'AutoplayFollow', 'PlaylistSync', 'AutoRefreshOnLibraryChange', 'RefreshDebounceSeconds', 'AllowTitleMatching'];
+    const settingsFields = ['ShowInWebApp', 'ButtonLocation', 'LibraryBarPosition', 'ShowHomeRow', 'AutoplayFollow', 'PlaylistSync', 'AutoRefreshOnLibraryChange', 'RefreshDebounceSeconds', 'AllowTitleMatching', 'CheckLinkedOrders'];
 
     // ------------------------------------------------------------------ state
 
@@ -448,7 +448,7 @@ export default function (view) {
         $('#woFilterBox').hidden = orders.length < 6;
         list.querySelectorAll('img[data-fallbacks]').forEach(wireThumb);
         updateTotals();
-        applyFilter();
+        setOnlyUpdates(onlyUpdates);
         loadStats();
         loadReadyMade(); // states change as orders are added, edited and deleted
     }
@@ -692,13 +692,30 @@ export default function (view) {
         menu.setAttribute('aria-label', button.getAttribute('aria-label'));
         const webApp = webClient.enabled && webClient.installed
             ? `<button type="button" role="menuitem" data-open-page="${esc(id)}"><span class="material-icons open_in_new" aria-hidden="true"></span><span>Open in the web app</span></button>` : '';
-        const update = ordersCache.find((o) => o.Id === id)?.UpdateAvailable
-            ? `<button type="button" role="menuitem" data-go-area="add" data-ready-focus="${esc(id)}"><span class="material-icons system_update_alt" aria-hidden="true"></span><span>Update to the new version</span></button>` : '';
-        menu.innerHTML = `${update}${webApp}
+        const order = ordersCache.find((o) => o.Id === id);
+        const update = order?.UpdateAvailable
+            ? `<button type="button" role="menuitem" data-update="${esc(id)}"><span class="material-icons system_update_alt" aria-hidden="true"></span><span>Update to ${order.LatestVersion ? `version ${order.LatestVersion}` : 'the new version'}</span></button>` : '';
+        const linked = hasLink(order);
+        const check = linked
+            ? `<button type="button" role="menuitem" data-check-update="${esc(id)}"><span class="material-icons sync" aria-hidden="true"></span><span>Check the link for an update</span></button>` : '';
+        const note = linked ? `<div class="wo-menu-note">${esc(linkNote(order))}</div>` : '';
+        menu.innerHTML = `${update}${check}${webApp}
             <button type="button" role="menuitem" data-export="${esc(id)}"><span class="material-icons download" aria-hidden="true"></span><span>Export file</span></button>
             <hr>
-            <button type="button" role="menuitem" class="wo-danger" data-delete="${esc(id)}"><span class="material-icons delete_outline" aria-hidden="true"></span><span>Delete order</span></button>`;
+            <button type="button" role="menuitem" class="wo-danger" data-delete="${esc(id)}"><span class="material-icons delete_outline" aria-hidden="true"></span><span>Delete order</span></button>${note}`;
         button.after(menu);
+        // Opens upwards when there isn't room below (the last rows), so the page doesn't cut it off: the window's
+        // bottom, or the bottom of whatever clips the page (Jellyfin's content area does).
+        let bottom = window.innerHeight;
+        for (let el = button.parentElement; el; el = el.parentElement) {
+            if (getComputedStyle(el).overflowY !== 'visible') {
+                bottom = Math.min(bottom, el.getBoundingClientRect().bottom);
+                break;
+            }
+        }
+        const room = button.getBoundingClientRect();
+        const height = menu.getBoundingClientRect().height;
+        menu.classList.toggle('wo-menu-up', bottom - room.bottom < height + 12 && room.top > height + 12);
         button.setAttribute('aria-expanded', 'true');
         menu.querySelector('button').focus();
     }
@@ -721,20 +738,143 @@ export default function (view) {
         }
     }
 
-    function originTags(o) {
+    /** The order's tags. In the list, "Update available" is a button; in the editor it's only a label. */
+    function originTags(o, interactive = true) {
         const tags = [];
         if (o.Origin === 'ReadyMade') {
             tags.push('<span class="wo-tag">Ready-made</span>');
         } else if (o.Origin === 'Link') {
             tags.push(`<span class="wo-tag wo-tag-link" title="${esc(o.OriginUrl || '')}">From a link</span>`);
+        } else if (o.Origin === 'File') {
+            tags.push(`<span class="wo-tag wo-tag-link" title="${esc(`Imported from a file. Checked for updates at ${o.OriginUrl || ''}`)}">From a file</span>`);
         }
         if (o.Edited) {
             tags.push('<span class="wo-tag">Edited</span>');
         }
         if (o.UpdateAvailable) {
-            tags.push('<span class="wo-tag wo-tag-update">Update available</span>');
+            const to = o.LatestVersion ? ` to version ${o.LatestVersion}` : '';
+            tags.push(interactive
+                ? `<button type="button" class="wo-tag wo-tag-update wo-tag-btn" data-update="${esc(o.Id)}" title="Update${esc(to)}"><span class="material-icons system_update_alt" aria-hidden="true"></span>Update available</button>`
+                : '<span class="wo-tag wo-tag-update">Update available</span>');
+        }
+        if (hasLink(o) && o.UpdateError) {
+            tags.push(`<span class="wo-tag wo-tag-bad" title="${esc(`Couldn't check the link for updates: ${o.UpdateError}`)}">Link not working</span>`);
         }
         return tags.join('');
+    }
+
+    // ------------------------------------------------------- updates
+
+    /** Imported from a link, or from a file that names where it's published: checked there for updates. */
+    function hasLink(o) {
+        return !!o && (o.Origin === 'Link' || o.Origin === 'File');
+    }
+
+    /** "Version 2 here · link checked 3 hours ago", for an order imported from a link. */
+    function linkNote(o) {
+        const parts = [`Version ${o.AddedVersion || 1} here`];
+        if (o.UpdateError) {
+            parts.push(`the link didn't work when last checked (${o.UpdateError})`);
+        } else if (o.UpdateCheckedAt) {
+            parts.push(`link checked ${timeAgo(o.UpdateCheckedAt)}`);
+        } else {
+            parts.push('link not checked yet');
+        }
+        return parts.join(' · ');
+    }
+
+    function timeAgo(iso) {
+        const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+        if (!(minutes >= 1)) {
+            return 'just now';
+        }
+        if (minutes < 60) {
+            return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+        }
+        const hours = Math.round(minutes / 60);
+        if (hours < 24) {
+            return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+        }
+        const days = Math.round(hours / 24);
+        return `${days} day${days === 1 ? '' : 's'} ago`;
+    }
+
+    function setUpdateStatus(message) {
+        $('#woUpdateStatus').textContent = message;
+    }
+
+    /** Updates an order to its new version: ready-made ones from the plugin, linked ones from their link. */
+    async function updateOrder(id) {
+        const o = ordersCache.find((x) => x.Id === id);
+        if (!o) {
+            return;
+        }
+        if (!hasLink(o)) {
+            showArea('add');
+            showReadyMade(id);
+            return;
+        }
+        const to = o.LatestVersion ? `version ${o.LatestVersion}` : 'the new version';
+        if (o.Edited && !confirm(`You've edited your copy of "${o.Name}". Updating replaces your changes with ${to} from its link. Continue?`)) {
+            return;
+        }
+        Dashboard.showLoadingMsg();
+        try {
+            const result = await sendJsonTo('POST', `WatchOrder/Orders/${encodeURIComponent(id)}/Update`, undefined, { replace: !!o.Edited });
+            setUpdateStatus(result.State === 'UpToDate'
+                ? `"${o.Name}" is already up to date with its link.`
+                : `Updated "${o.Name}" to version ${result.Version}.`);
+        } catch (response) {
+            if (response.status === 409 && confirm(`"${o.Name}" has been edited here since it was imported. Updating replaces your changes with ${to} from its link. Continue?`)) {
+                try {
+                    const result = await sendJsonTo('POST', `WatchOrder/Orders/${encodeURIComponent(id)}/Update`, undefined, { replace: true });
+                    setUpdateStatus(`Updated "${o.Name}" to version ${result.Version}.`);
+                } catch (again) {
+                    Dashboard.alert(`"${o.Name}" couldn't be updated: ${(await errorMessages(again)).join('; ')}`);
+                }
+            } else if (response.status !== 409) {
+                Dashboard.alert(`"${o.Name}" couldn't be updated: ${(await errorMessages(response)).join('; ')}`);
+            }
+        } finally {
+            Dashboard.hideLoadingMsg();
+        }
+        await loadOrders();
+    }
+
+    /** Checks one linked order for an update now. */
+    async function checkOrder(id) {
+        const o = ordersCache.find((x) => x.Id === id);
+        Dashboard.showLoadingMsg();
+        try {
+            const result = await sendJsonTo('POST', `WatchOrder/Orders/${encodeURIComponent(id)}/CheckUpdate`);
+            setUpdateStatus(result.Error
+                ? `Couldn't check "${o?.Name || id}": ${result.Error}`
+                : result.UpdateAvailable
+                    ? `"${o?.Name || id}" has an update: version ${result.LatestVersion} (you have version ${result.AddedVersion}).`
+                    : `"${o?.Name || id}" is up to date with its link.`);
+        } catch (response) {
+            setUpdateStatus(`Couldn't check "${o?.Name || id}": ${(await errorMessages(response)).join('; ')}`);
+        } finally {
+            Dashboard.hideLoadingMsg();
+        }
+        await loadOrders();
+    }
+
+    /** Checks every linked order now, from Settings. */
+    async function checkAllLinks() {
+        const info = $('#woLinkCheckInfo');
+        Dashboard.showLoadingMsg();
+        try {
+            const r = await sendJsonTo('POST', 'WatchOrder/CheckUpdates');
+            info.textContent = !r.Checked
+                ? 'None of your orders were imported from a link.'
+                : `Checked ${r.Checked} link${r.Checked === 1 ? '' : 's'}: ${r.Available ? `${r.Available} with an update` : 'no updates'}${r.Failed ? `, ${r.Failed} couldn't be checked` : ''}.`;
+            await loadOrders();
+        } catch (response) {
+            info.textContent = `The check failed: ${(await errorMessages(response)).join('; ')}`;
+        } finally {
+            Dashboard.hideLoadingMsg();
+        }
     }
 
     // ------------------------------------------------------- ready-made orders
@@ -923,11 +1063,22 @@ export default function (view) {
         }
     }
 
+    let onlyUpdates = false;
+
+    /** The Updates tile shows only the orders with an update, until it's pressed again. */
+    function setOnlyUpdates(on) {
+        onlyUpdates = on && ordersCache.some((o) => o.UpdateAvailable);
+        $('#woTileUpdatesBtn').setAttribute('aria-pressed', String(onlyUpdates));
+        $('#woOnlyUpdates').hidden = !onlyUpdates;
+        applyFilter();
+    }
+
     function applyFilter() {
         const words = ($('#woFilter').value || '').toLowerCase().split(/\s+/).filter(Boolean);
+        const withUpdates = new Set(ordersCache.filter((o) => o.UpdateAvailable).map((o) => o.Id));
         let shown = 0;
         for (const li of $('#woOrders').children) {
-            li.hidden = !words.every((w) => li.dataset.search.includes(w));
+            li.hidden = !words.every((w) => li.dataset.search.includes(w)) || (onlyUpdates && !withUpdates.has(li.dataset.order));
             shown += li.hidden ? 0 : 1;
         }
         $('#woNoMatch').hidden = shown > 0 || !$('#woOrders').children.length;
@@ -944,8 +1095,18 @@ export default function (view) {
         const deleteId = e.target.closest('[data-delete]')?.dataset.delete;
         const pageId = e.target.closest('[data-open-page]')?.dataset.openPage;
         const viewers = e.target.closest('[data-viewers]');
+        const updateId = e.target.closest('[data-update]')?.dataset.update;
+        const checkId = e.target.closest('[data-check-update]')?.dataset.checkUpdate;
         if (e.target.closest('.wo-menu')) {
             closeMenus(true);
+        }
+        if (updateId) {
+            await updateOrder(updateId);
+            return;
+        }
+        if (checkId) {
+            await checkOrder(checkId);
+            return;
         }
         if (viewers) {
             toggleViewers(viewers);
@@ -1021,7 +1182,7 @@ export default function (view) {
                     continue;
                 }
                 try {
-                    await sendJsonTo('POST', 'WatchOrder/Orders', body, file.url ? { fromUrl: file.url } : undefined);
+                    await sendJsonTo('POST', 'WatchOrder/Orders', body, file.url ? { fromUrl: file.url, imported: true } : { imported: true });
                     imported.push(body.name || body.id || file.name);
                     if (id && !knownIds.includes(id)) {
                         knownIds.push(id);
@@ -1322,7 +1483,7 @@ export default function (view) {
 
         $('#woBuilderTitle').textContent = def ? draft.name || draft.id : 'New order';
         const saved = def ? ordersCache.find((o) => o.Id === draft.id) : null;
-        $('#woBuilderTags').innerHTML = saved ? originTags(saved) : '';
+        $('#woBuilderTags').innerHTML = saved ? originTags(saved, false) : '';
         imageChanged = false;
         savedSummary = null;
         $('#woEntryFind').value = '';
@@ -2270,6 +2431,9 @@ export default function (view) {
     $('#woSettingsForm').addEventListener('change', onSettingsInput);
     $('#woSettingsDiscard').addEventListener('click', () => loadSettings());
     view.querySelector('[data-rematch]').addEventListener('click', refreshAll);
+    view.querySelector('[data-check-links]').addEventListener('click', checkAllLinks);
+    $('#woTileUpdatesBtn').addEventListener('click', () => setOnlyUpdates(!onlyUpdates));
+    $('#woOnlyUpdates').addEventListener('click', () => setOnlyUpdates(false));
     $('#woFilter').addEventListener('input', applyFilter);
     wireDropZone();
     $('#woRefresh').addEventListener('click', refreshAll);

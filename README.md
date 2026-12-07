@@ -53,6 +53,7 @@ These screenshots are from a server using the [ElegantFin](https://github.com/ls
 - **Playlists of what's left, for any app.** Each user gets a playlist ("Watch Order: …") of what they have left in each order they're following, in order and without the optional entries they skip. Watched items drop off as they finish, so pressing Play on it in any Jellyfin app (Android TV, iOS, Kodi and so on) carries on the order. It goes when they finish and comes back for a new watch-through. On by default for orders a user has taken up; each user can turn it off or on per order (deleting the playlist turns it off), and the admin can make it opt-in or off for everyone.
 - **"Part of a watch order" on item pages.** A film's or episode's page in the web app shows which orders it's in, its place in each ("No. 12 of 160"), what the order plays after it, and your own progress, with **Continue where you left off** (your next item in the order, then the rest of it) or, if you haven't started or have finished, **Play from the start**, and **View order**. A series' or season's page shows how many entries from it each order has, with the same buttons.
 - **Viewer stats for admins.** Each order in the Dashboard shows how many people are watching it, have finished or have yet to start, and **Viewers** opens a table of each user's progress, watch-through, next item and when they last watched something in it, flagging anyone stalled for a month.
+- **Updates for imported orders.** Once a day the server checks each order you imported from a link, or from a file that says where it's published (its `source`), for a newer version there, and the Dashboard offers **Update** when there is one. Nothing changes until you choose to, and if you've edited your copy you're asked before it's replaced. You can check straight away from Settings or an order's menu, and a link that stops working is flagged.
 - **Ready-made orders.** The MCU (complete in release order or story order, both sagas and each phase), Star Wars (the Skywalker Saga and the complete timeline) and anime (Cardcaptor Sakura, Naruto, Naruto and Boruto, Urusei Yatsura) come with the plugin. Add the ones you want from the Dashboard, which shows how much of each is already in your library. Nothing is added on its own, and when a plugin update improves an order you've added, you're offered the new version (with a warning if you've edited yours).
 - **Shareable files.** Orders are plain JSON with a schema, easy to keep in git and swap with others. Import them from files, a link (GitHub file pages and Gists work), or by pasting. Each order has its own version number, and fields from newer plugin versions are kept rather than dropped (see [Compatibility](docs/order-format.md#compatibility)).
 - **Stays current.** Re-matches automatically after library changes (debounced) and on a daily scheduled task.
@@ -91,13 +92,16 @@ These screenshots are from a server using the [ElegantFin](https://github.com/ls
 │   │   ├── WatchOrderProgressService.cs  Per-user played state and "next" item
 │   │   ├── LibraryChangeListener.cs   Debounced re-match on library changes
 │   │   ├── ReadyMadeOrders.cs         The orders bundled with the plugin, and how much of each is in the library
+│   │   ├── OrderLinks.cs              Fetches order files from links (GitHub pages and Gists become their raw files)
+│   │   ├── OrderUpdates.cs            Checks imported orders for a newer version at their link, and updates them
 │   │   ├── OrderStatsService.cs       Viewer stats for the Dashboard
 │   │   ├── AutoplayFollower.cs        Queues the order's next item when something in it starts
 │   │   ├── PlaylistSync.cs            Keeps each user's playlist of what's left
 │   │   ├── UserStateStore.cs          Per-user choices, watch-throughs and playlists (one JSON file per user)
 │   │   └── SlowLog.cs                 Times library work and logs a warning when it's slow
 │   ├── ScheduledTasks/
-│   │   └── RefreshWatchOrdersTask.cs  Daily re-match (Dashboard → Scheduled Tasks)
+│   │   ├── RefreshWatchOrdersTask.cs  Daily re-match (Dashboard → Scheduled Tasks)
+│   │   └── CheckOrderUpdatesTask.cs   Daily check of imported orders for updates
 │   └── WebClient/
 │       ├── client.js                  User page (top-bar button, order list, order view, playback)
 │       ├── ScriptInjector.cs          Adds client.js to the web app's index.html
@@ -145,13 +149,16 @@ All routes need a signed-in user. Routes marked 🔒 need an administrator.
 | GET | `/WatchOrder/ReadyMade` | Admin: the orders bundled with the plugin, and whether each is added, edited or has an update |
 | POST | `/WatchOrder/ReadyMade/{id}?replace=false` | Admin: add a ready-made order, or update it |
 | GET | `/WatchOrder/Fetch?url=` | Admin: fetch an order file from a link, for importing |
+| POST 🔒 | `/WatchOrder/CheckUpdates` | Check every order imported from a link (or a file naming its `source`) for a newer version |
+| POST 🔒 | `/WatchOrder/Orders/{id}/CheckUpdate` | Check one linked order's link now |
+| POST 🔒 | `/WatchOrder/Orders/{id}/Update?replace=false` | Update a linked order to the newer version at its link (409 if it's been edited here, unless `replace`) |
 | POST | `/WatchOrder/UserSettings?autoplayFollow=true\|false` | Whether autoplay follows the current user's watch orders |
 | POST | `/WatchOrder/Orders/{id}/Items/{itemId}/Watched?watched=true\|false` | Mark an item watched or not; in a fresh watch-through, "not watched" only applies to that watch-through |
 | GET | `/WatchOrder/ClientSettings` | Where the user page's button goes (used by the user page) |
 | GET | `/WatchOrder/Progress` | Every order with the current user's progress (used by the user page) |
 | GET 🔒 | `/WatchOrder/Orders/{id}/Resolved` | Match results, including missing items |
 | GET 🔒 | `/WatchOrder/Orders/{id}/Definition` | Raw definition, for export |
-| POST 🔒 | `/WatchOrder/Orders` | Import or replace an order |
+| POST 🔒 | `/WatchOrder/Orders?imported=false&fromUrl=` | Import or replace an order (`imported` for a file or paste, `fromUrl` for a link) |
 | POST 🔒 | `/WatchOrder/Preview` | Match a draft against the library without saving (used by the builder) |
 | DELETE 🔒 | `/WatchOrder/Orders/{id}` | Delete an order |
 | POST 🔒 | `/WatchOrder/Refresh` | Re-match every order now |
@@ -183,7 +190,6 @@ The Release workflow checks the version matches, runs the tests, builds the plug
 
 Next up:
 
-- [ ] **Updates for orders imported from a link.** Check the link an order came from for a newer version, and offer the update in the Dashboard, as ready-made orders already do (with a warning if you've edited your copy).
 - [ ] **Mark a range as watched.** "Mark everything up to here as watched" on an entry, and for a whole season row or section, for anyone starting an order part-way through.
 - [ ] **Ready-made Arrowverse order**, with the crossover episodes placed across the shows.
 - [ ] **Who can see which orders.** A per-order choice of everyone or chosen users, to keep an order from children's accounts or keep a work-in-progress order to yourself.
@@ -209,6 +215,7 @@ Done:
 - [x] **Structure and artwork for long orders**: sections, seasons as one row, a backdrop header and tile artwork, Jump to Up next, and search within an order.
 - [x] **Resolver tests** against an in-memory library that follows Jellyfin's lookup rules.
 - [x] **A redesigned Dashboard page**, with Orders, Add orders and Settings areas.
+- [x] **Updates for imported orders** (from a link, or a file naming its `source`), checked daily, with a warning before replacing an edited copy.
 
 ## Contributing
 

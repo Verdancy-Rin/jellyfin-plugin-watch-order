@@ -62,4 +62,11 @@ public class PluginConfiguration : BasePluginConfiguration
     /// up, unless they turn it off; the default), <c>OptIn</c> (users turn it on per order) or <c>Off</c>.
     /// </summary>
     public string PlaylistSync { get; set; } = "OptOut";
+
+    /// <summary>
+    /// Gets or sets whether orders imported from a link (or from a file naming its source) are checked there for a
+    /// newer version once a day (by the
+    /// "Check watch orders for updates" scheduled task). Nothing is changed until an admin chooses to update.
+    /// </summary>
+    public bool CheckLinkedOrders { get; set; } = true;
 }

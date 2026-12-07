@@ -20,6 +20,8 @@ An order is a JSON file with a list of entries, watched top to bottom. Comments 
 
 `version` is the order's own version number. Start at 1 and raise it each time you publish a changed copy, so the plugin can tell people with an older copy that a newer one exists. Files without it count as version 1. `source` is an optional link to where the latest copy of the file is published.
 
+Servers that imported your order check for updates once a day: at the link they imported it from, or, for a file they downloaded, at its `source`. They offer the admin an update when `version` is higher than their copy's. `source` must be a public https link to be checked (a link to this server's own network, or plain http, is ignored), and a file without one is never checked. Nothing changes on their server until they choose to update, and a copy they've edited is only replaced when they say so. If you move the file, set `source` to the new link and publish one last update at the old one: servers that update follow `source` from then on. A change you publish without raising `version` isn't offered.
+
 ## Entry types
 
 | `type` | Required fields | Expands to |

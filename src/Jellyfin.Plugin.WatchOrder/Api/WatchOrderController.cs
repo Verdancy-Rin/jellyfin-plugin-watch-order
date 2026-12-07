@@ -33,6 +33,7 @@ public class WatchOrderController : ControllerBase
     private readonly OrderStatsService _stats;
     private readonly OrderOriginStore _origins;
     private readonly ReadyMadeOrders _readyMade;
+    private readonly OrderUpdates _updates;
     private readonly OrderLinks _links;
     private readonly OrderImageStore _images;
 
@@ -45,12 +46,14 @@ public class WatchOrderController : ControllerBase
         OrderStatsService stats,
         OrderOriginStore origins,
         ReadyMadeOrders readyMade,
+        OrderUpdates updates,
         OrderLinks links,
         OrderImageStore images)
     {
         _images = images;
         _origins = origins;
         _readyMade = readyMade;
+        _updates = updates;
         _links = links;
         _stats = stats;
         _libraryManager = libraryManager;
@@ -90,7 +93,11 @@ public class WatchOrderController : ControllerBase
                 Origin = origin?.Kind,
                 OriginUrl = origin?.Url,
                 Edited = origin is not null && OrderOriginStore.IsEdited(origin, d),
-                UpdateAvailable = bundled is not null && (bundled.Version ?? 1) > origin!.Version
+                UpdateAvailable = (bundled is not null && (bundled.Version ?? 1) > origin!.Version) || origin?.LinkUpdateAvailable == true,
+                AddedVersion = origin?.Version,
+                LatestVersion = origin is { HasLink: true } ? origin.LatestVersion : bundled is null ? null : (int?)(bundled.Version ?? 1),
+                UpdateCheckedAt = origin?.CheckedAt,
+                UpdateError = origin?.CheckError
             };
         }));
     }
@@ -458,13 +465,15 @@ public class WatchOrderController : ControllerBase
     /// <summary>Imports or replaces an order.</summary>
     /// <param name="definition">The order definition.</param>
     /// <param name="fromUrl">The link it was imported from, if it was; remembered so the copy can be checked against it later.</param>
+    /// <param name="imported">Whether it was imported (from a link, a file or pasted) rather than saved from the editor. An
+    /// imported order naming a public https <c>source</c> is checked there for updates; one without is a plain import.</param>
     /// <returns>The resolved order, or validation errors.</returns>
     [HttpPost("Orders")]
     [Authorize(Policy = AdminPolicy)]
     [Consumes(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public ActionResult<ResolvedWatchOrder> SaveOrder([FromBody] WatchOrderDefinition definition, [FromQuery] string? fromUrl = null)
+    public ActionResult<ResolvedWatchOrder> SaveOrder([FromBody] WatchOrderDefinition definition, [FromQuery] string? fromUrl = null, [FromQuery] bool imported = false)
     {
         var errors = WatchOrderParser.Validate(definition);
         if (errors.Count > 0)
@@ -473,10 +482,10 @@ public class WatchOrderController : ControllerBase
         }
 
         var resolved = _service.Save(definition);
-        if (!string.IsNullOrWhiteSpace(fromUrl) && StoredDefinition(definition.Id) is { } saved)
+        if ((imported || !string.IsNullOrWhiteSpace(fromUrl)) && StoredDefinition(definition.Id) is { } saved)
         {
-            // Imported from a link: remember it, so the copy can be checked against it later.
-            _origins.Set(saved, "Link", fromUrl.Trim());
+            // Imported: remember where it's published, if anywhere, so the copy can be checked against it later.
+            _updates.RememberImport(saved, fromUrl);
         }
 
         return Ok(resolved);
@@ -579,6 +588,59 @@ public class WatchOrderController : ControllerBase
     {
         var (fetched, text, error) = await _links.FetchAsync(url, cancellationToken).ConfigureAwait(false);
         return error is null ? Ok(new { Url = fetched!.ToString(), Text = text }) : BadRequest(new { Errors = new[] { error } });
+    }
+
+    /// <summary>Checks every order imported from a link, or from a file naming its <c>source</c>, for a newer version there.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>How many links were checked, how many have an update, and how many couldn't be checked.</returns>
+    [HttpPost("CheckUpdates")]
+    [Authorize(Policy = AdminPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<OrderUpdateSummary>> CheckUpdates(CancellationToken cancellationToken)
+        => Ok(await _updates.CheckAllAsync(null, cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Checks one order's link for a newer version.</summary>
+    /// <param name="id">The order id.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The version at the link and when it was checked, or 404 when the order has no link to check.</returns>
+    [HttpPost("Orders/{id}/CheckUpdate")]
+    [Authorize(Policy = AdminPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> CheckUpdate([FromRoute] string id, CancellationToken cancellationToken)
+    {
+        var origin = await _updates.CheckAsync(id, cancellationToken).ConfigureAwait(false);
+        return origin is null
+            ? NotFound()
+            : Ok(new { UpdateAvailable = origin.LinkUpdateAvailable, AddedVersion = origin.Version, origin.LatestVersion, CheckedAt = origin.CheckedAt, Error = origin.CheckError });
+    }
+
+    /// <summary>
+    /// Updates an order imported from a link (or a file naming its <c>source</c>) to the newer version there. Replacing a copy that has been edited here
+    /// needs <paramref name="replace"/>.
+    /// </summary>
+    /// <param name="id">The order id.</param>
+    /// <param name="replace">Replace the copy here even though it has been edited.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The result: 200 when updated or already up to date, 404 when the order has no link to check,
+    /// 409 when it has been edited here and <paramref name="replace"/> wasn't given, and 502 when the link couldn't
+    /// be read.</returns>
+    [HttpPost("Orders/{id}/Update")]
+    [Authorize(Policy = AdminPolicy)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<OrderUpdateResult>> UpdateFromLink([FromRoute] string id, [FromQuery] bool replace = false, CancellationToken cancellationToken = default)
+    {
+        var result = await _updates.UpdateAsync(id, replace, cancellationToken).ConfigureAwait(false);
+        return result.State switch
+        {
+            "NotLinked" => NotFound(),
+            "Edited" => Conflict(result),
+            "Failed" => StatusCode(StatusCodes.Status502BadGateway, new { result.State, Errors = new[] { result.Error } }),
+            _ => Ok(result)
+        };
     }
 
     /// <summary>

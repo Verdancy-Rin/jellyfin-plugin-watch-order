@@ -88,6 +88,15 @@
             .wo-readymade .wo-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
             .wo-readymade h4 { margin: 1em 0 .25em; font-size: 1em; font-weight: 600; }
             .wo-tag + .wo-tag { margin-left: .3em; }
+            .wo-tag-btn { font: inherit; font-size: .78em; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: .25em; }
+            .wo-tag-btn:hover { background: color-mix(in srgb, var(--wo-warn) 22%, transparent); }
+            .wo-tag-btn .material-icons { font-size: 1.1em; }
+            .wo-tag-bad { color: var(--wo-bad-text); border-color: color-mix(in srgb, var(--wo-bad) 45%, transparent); background: color-mix(in srgb, var(--wo-bad) 10%, transparent); }
+            .wo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+            .wo-menu-note { padding: .5em .9em .3em; font-size: .8em; color: var(--wo-text2); max-width: 20em; }
+            .wo-update-status:empty { display: none; }
+            .wo-update-status { margin: .75em 0 0; font-size: .9em; color: var(--wo-text2); }
+            .wo-tile[aria-pressed="true"] { outline: 2px solid var(--wo-warn); outline-offset: -2px; }
 
             /* Orders: summary tiles */
             .wo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: .75em; margin: 0 0 1.75em; }
@@ -146,6 +155,7 @@
               background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
             .wo-menu button:hover, .wo-menu button:focus-visible { background: var(--wo-soft); outline: none; }
             .wo-menu .wo-danger { color: var(--wo-bad-text); }
+            .wo-menu.wo-menu-up { top: auto; bottom: calc(100% + .3em); }
             .wo-menu hr { border: 0; border-top: 1px solid var(--wo-border); margin: .35em .25em; }
             .wo-empty { display: flex; gap: 1em; align-items: flex-start; }
             .wo-empty > .material-icons { font-size: 2em; color: var(--wo-accent); }
@@ -429,11 +439,12 @@
                             <div class="wo-tile"><div class="wo-tile-num" id="woTileOrders">0</div><div class="wo-tile-label">Orders</div></div>
                             <div class="wo-tile" title="People part-way through at least one order"><div class="wo-tile-num" id="woTileWatching">–</div><div class="wo-tile-label">Users watching</div></div>
                             <div class="wo-tile" title="Films and episodes the orders name that aren't in your library"><div class="wo-tile-num" id="woTileMissing">0</div><div class="wo-tile-label">Missing from library</div></div>
-                            <button type="button" class="wo-tile" data-go-area="add"><div class="wo-tile-num" id="woTileUpdates">0</div><div class="wo-tile-label">Updates available</div></button>
+                            <button type="button" class="wo-tile" id="woTileUpdatesBtn" aria-pressed="false" title="Show only the orders with an update"><div class="wo-tile-num" id="woTileUpdates">0</div><div class="wo-tile-label">Updates available</div></button>
                         </div>
 
                         <div class="wo-toolbar">
                             <h3 id="woOrdersTitle">Orders <span id="woOrderCount" class="wo-muted"></span></h3>
+                            <button type="button" id="woOnlyUpdates" class="wo-tag wo-tag-update wo-tag-btn" hidden>Only orders with updates <span class="material-icons close" aria-hidden="true"></span><span class="wo-sr">Show all orders</span></button>
                             <div class="wo-search" id="woFilterBox" hidden>
                                 <span class="material-icons search" aria-hidden="true"></span>
                                 <input is="emby-input" type="search" id="woFilter" placeholder="Filter orders" aria-label="Filter orders" autocomplete="off" />
@@ -463,6 +474,7 @@
                             </div>
                         </div>
                         <p id="woNoMatch" class="wo-panel wo-nomatch" hidden>No orders match that filter.</p>
+                        <p id="woUpdateStatus" class="wo-update-status" role="status" aria-live="polite"></p>
                     </section>
 
                     <!-- ============ Add orders ============ -->
@@ -576,6 +588,22 @@
                                             <label><input type="radio" name="PlaylistSync" value="Off" /><span>Off</span></label>
                                         </div>
                                         <div class="wo-set-help">A "Watch Order: …" playlist per order a user is following, kept up to date as they watch, so they can carry on from any Jellyfin app. It goes when they finish, and comes back for a new watch-through. Users change it per order; deleting the playlist turns it off for that order. Off removes everyone's playlists.</div>
+                                    </div>
+                                </section>
+
+                                <section class="wo-panel wo-set-group" aria-labelledby="woSetLinks">
+                                    <div class="wo-eyebrow">Imported orders</div>
+                                    <h4 id="woSetLinks">Updates from links</h4>
+                                    <div class="wo-set">
+                                        <label class="wo-switch-row">
+                                            <span><span class="wo-set-name">Check links for updates once a day</span>
+                                                <span class="wo-set-help">For orders imported from a link, or from a file that says where it's published (its <code>source</code>), the server looks there for a newer version. Nothing changes until you choose Update; an order you've edited here is only replaced when you say so.</span></span>
+                                            <input type="checkbox" class="wo-switch" role="switch" id="CheckLinkedOrders" />
+                                        </label>
+                                    </div>
+                                    <div class="wo-set wo-set-inline wo-set-action">
+                                        <span class="wo-set-help" id="woLinkCheckInfo">Check every linked order now.</span>
+                                        <button is="emby-button" type="button" class="raised" data-check-links><span class="material-icons sync" aria-hidden="true"></span><span>Check now</span></button>
                                     </div>
                                 </section>
 
