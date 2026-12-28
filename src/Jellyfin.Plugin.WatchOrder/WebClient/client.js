@@ -38,6 +38,148 @@
     let currentOrder = null;     // { progress, items: Map(itemId -> item) }
     let hideWatched = false;
 
+    // ------------------------------------------------------------------ text
+
+    // Interface text by language. The English text is the key, so anything without a translation stays in English.
+    // To add a language, add its two-letter code here with the same keys.
+    const TEXTS = {
+        fr: {
+            'Watch Orders': 'Ordres de visionnage',
+            'Your watch orders couldn\'t be loaded.': 'Impossible de charger vos ordres de visionnage.',
+            'There are no watch orders for anything in your libraries yet.': 'Aucun ordre de visionnage ne correspond encore à votre médiathèque.',
+            'Up Next in Your Watch Orders': 'À suivre dans vos ordres de visionnage',
+            'Open Watch Orders': 'Ouvrir les ordres de visionnage',
+            'Open this watch order': 'Ouvrir cet ordre de visionnage',
+            'Remove from home screen': 'Retirer de l’accueil',
+            'Remove {0} from your home screen': 'Retirer {0} de votre accueil',
+            'Play next in {0}': 'Lire la suite de {0}',
+            '{0}: up next, {1}. {2} of {3} watched.': '{0} : à suivre, {1}. {2} sur {3} vus.',
+            'Play': 'Lire',
+            'On your home screen': 'Sur votre accueil',
+            'Add to home screen': 'Ajouter à l’accueil',
+            'Watch order': 'Ordre de visionnage',
+            'Removed {0} from your home screen.': '{0} a été retiré de votre accueil.',
+            'Undo': 'Annuler',
+            'All watch orders': 'Tous les ordres de visionnage',
+            'Loading…': 'Chargement…',
+            'Try again': 'Réessayer',
+            'once': 'une fois',
+            'twice': 'deux fois',
+            '{0} times': '{0} fois',
+            'No. {0} of {1}': 'N° {0} sur {1}',
+            'watched': 'vu',
+            'optional, skipped': 'facultatif, ignoré',
+            '1 entry in this order, no. {0} of {1}': '1 élément dans cet ordre, n° {0} sur {1}',
+            '{0} entries in this order, from no. {1} of {2}': '{0} éléments dans cet ordre, à partir du n° {1} sur {2}',
+            'Then: {0}': 'Ensuite : {0}',
+            'your next': 'votre prochain titre',
+            'You\'ve finished this order': 'Vous avez terminé cet ordre',
+            'You\'ve watched {0} of {1}': 'Vous en avez vu {0} sur {1}',
+            'Your next: {0}': 'Votre prochain titre : {0}',
+            'Progress through {0}': 'Progression dans {0}',
+            'View order': 'Voir l’ordre',
+            'Part of a watch order': 'Fait partie d’un ordre de visionnage',
+            'Part of these watch orders': 'Fait partie de ces ordres de visionnage',
+            'Continue where you left off': 'Reprendre où vous en étiez',
+            'Play from the start': 'Lire depuis le début',
+            'Plays your next: {0}': 'Lit votre prochain titre : {0}',
+            'Starts a new watch-through': 'Commence un nouveau visionnage',
+            'Finished': 'Terminé',
+            'Up next:': 'À suivre :',
+            'Starts with:': 'Commence par :',
+            'Continue': 'Continuer',
+            'Start': 'Commencer',
+            'watch-through {0}': 'visionnage n° {0}',
+            '{0} of {1} watched': '{0} sur {1} vus',
+            '{0} optional skipped': '{0} facultatif(s) ignoré(s)',
+            '{0} not in your library': '{0} absent(s) de votre médiathèque',
+            'Watch again': 'Revoir',
+            'Autoplay follows my watch orders': 'La lecture automatique suit mes ordres de visionnage',
+            'When something from an order you\'re following starts, the order\'s next item plays after it, instead of the next episode of the same series.': 'Quand vous lancez un titre d’un ordre que vous suivez, c’est le titre suivant de l’ordre qui s’enchaîne, et non l’épisode suivant de la même série.',
+            'This order couldn\'t be loaded.': 'Impossible de charger cet ordre.',
+            'Not in your library': 'Absent de votre médiathèque',
+            'Film': 'Film',
+            'Specials': 'Épisodes spéciaux',
+            'Season {0}': 'Saison {0}',
+            '{0}, season {1}': '{0}, saison {1}',
+            'Up next': 'À suivre',
+            'Optional': 'Facultatif',
+            'recommended': 'recommandé',
+            'skipped': 'ignoré',
+            '{0}% watched': '{0} % vus',
+            'Watched: {0}': 'Vu : {0}',
+            'Watched. Select to mark as not watched': 'Vu. Sélectionnez pour marquer comme non vu',
+            'Mark as watched': 'Marquer comme vu',
+            'Play from {0}': 'Lire à partir de {0}',
+            'Play from here': 'Lire à partir d’ici',
+            'Episodes {0}–{1}': 'Épisodes {0} à {1}',
+            '{0} episodes': '{0} épisodes',
+            'Skipped: optional': 'Ignoré : facultatif',
+            'Skipped: all {0} optional': 'Ignorés : les {0} facultatifs',
+            'Up next inside': 'À suivre dedans',
+            '{0} optional': '{0} facultatif(s)',
+            'Recommended': 'Recommandé',
+            '{0} recommended': '{0} recommandé(s)',
+            'Episodes of {0}': 'Épisodes de {0}',
+            '{0}: watched': '{0} : vus',
+            'All watched': 'Tout est vu',
+            'Play {0}': 'Lire {0}',
+            'Play from the start of these': 'Lire depuis le premier',
+            'Play from the first one not watched': 'Lire à partir du premier non vu',
+            'Hide the episodes of {0}': 'Masquer les épisodes de {0}',
+            'Show the episodes of {0}': 'Afficher les épisodes de {0}',
+            'Hide episodes': 'Masquer les épisodes',
+            'Show {0} episodes': 'Afficher les {0} épisodes',
+            '1 match': '1 résultat',
+            '{0} matches': '{0} résultats',
+            'showing the first {0}': 'les {0} premiers affichés',
+            'Nothing in this order matches.': 'Aucun résultat dans cet ordre.',
+            'Search results': 'Résultats de la recherche',
+            'Viewing order': 'Ordre de visionnage',
+            'Watched': 'Vu',
+            'You\'re here': 'Vous êtes ici',
+            'Watch-through {0}, started {1}': 'Visionnage n° {0}, commencé le {1}',
+            'Watch-through {0}': 'Visionnage n° {0}',
+            'finished {0}': 'terminé {0}',
+            'You\'ve already watched {0} of {1} of these. Count them, or start a fresh watch-through from the beginning? Starting fresh doesn\'t change anything in your library.': 'Vous avez déjà vu {0} de ces {1} titres. Voulez-vous les compter, ou tout reprendre depuis le début ? Repartir de zéro ne change rien dans votre médiathèque.',
+            'Count them': 'Les compter',
+            'Start fresh': 'Repartir de zéro',
+            'Start over': 'Recommencer',
+            'Starts with': 'Commence par',
+            'Resume': 'Reprendre',
+            'Done': 'Terminé',
+            'Progress': 'Progression',
+            'Hide watched': 'Masquer les titres vus',
+            'Sections and search': 'Sections et recherche',
+            'Search this order': 'Rechercher dans cet ordre',
+            'Jump to Up next': 'Aller au prochain titre',
+            'Optional entries are filler or side stories. Skipped ones don\'t count towards progress and aren\'t played automatically.': 'Les titres facultatifs sont des histoires annexes. Ceux que vous ignorez ne comptent pas dans la progression et ne se lancent pas automatiquement.',
+            'Skip optional entries ({0})': 'Ignorer les titres facultatifs ({0})',
+            'Optional entries ({0})': 'Titres facultatifs ({0})',
+            'Watch all': 'Tout regarder',
+            'Skip, but keep the {0} recommended': 'Ignorer, sauf les recommandés ({0})',
+            'Skip all': 'Tout ignorer',
+            'Open playlist': 'Ouvrir la playlist',
+            'A playlist of what you have left, in order, kept up to date as you watch. Play it in any Jellyfin app to carry on.': 'Une playlist de ce qu’il vous reste à voir, dans l’ordre, mise à jour au fil de vos visionnages. Lancez-la dans n’importe quelle appli Jellyfin pour continuer.',
+            'Keep a playlist of what\'s left': 'Garder une playlist de ce qu’il reste',
+            'this order': 'cet ordre',
+            'Started watch-through {0} of {1}. Earlier viewing no longer counts here.': 'Visionnage n° {0} de {1} commencé. Ce que vous aviez déjà vu ne compte plus ici.'
+        }
+    };
+
+    /** The language Jellyfin is shown in (the app sets it on the page), else the browser's. */
+    const language = () => (document.documentElement.getAttribute('lang') || navigator.language || 'en').toLowerCase().split('-')[0];
+
+    /** The text in the user's language, with {0}, {1}… replaced by the arguments. */
+    const tr = (text, ...args) => (TEXTS[language()]?.[text] ?? text).replace(/\{(\d)\}/g, (_, i) => args[i] ?? '');
+
+    /** A step's name to show. The server's label for a whole season is in English ("Loki Season 2"). */
+    function stepName(step) {
+        const name = step.DisplayName || step.Label || '';
+        const season = TEXTS[language()] && /^(.*) Season (\d+)$/.exec(name);
+        return season ? tr('{0}, season {1}', season[1], season[2]) : name;
+    }
+
     // ------------------------------------------------------------------- api
 
     const api = () => window.ApiClient;
@@ -490,7 +632,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         return null;
     }
 
-    const LABEL = 'Watch Orders';
+    const label = () => tr('Watch Orders');
     const ENTRY_ATTR = 'data-wo-entry';
 
     function removeEntries() {
@@ -536,7 +678,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     /** Swaps a cloned element's icon for ours and its label for "Watch Orders". */
     function relabel(clone, iconHost, labelHost) {
         iconHost.innerHTML = '<span class="material-icons format_list_numbered" aria-hidden="true" style="font-size:inherit"></span>';
-        labelHost.textContent = LABEL;
+        labelHost.textContent = label();
         clone.setAttribute(ENTRY_ATTR, '');
         clone.removeAttribute('id');
         clone.removeAttribute('aria-current');
@@ -660,8 +802,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             button.id = `${PREFIX}-open`;
             button.type = 'button';
             button.className = `${PREFIX}-btn`;
-            button.title = LABEL;
-            button.setAttribute('aria-label', LABEL);
+            button.title = label();
+            button.setAttribute('aria-label', label());
             button.setAttribute(ENTRY_ATTR, 'icon');
             button.innerHTML = '<span class="material-icons format_list_numbered" aria-hidden="true"></span>';
             button.addEventListener('click', () => openPage());
@@ -707,7 +849,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     // -------------------------------------------------------------- home row
 
     const HOME_ROW_ID = `${PREFIX}-home`;
-    const HOME_TITLE = 'Up Next in Your Watch Orders';
+    const homeTitle = () => tr('Up Next in Your Watch Orders');
     let homeRowOrders = [];      // orders shown in the row, in card order
     let homeRowItems = [];       // their next items, in the same order
 
@@ -765,8 +907,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const renderer = findNativeRenderer(container);
         const title = `
             <div class="sectionTitleContainer sectionTitleContainer-cards padded-left">
-                <a is="emby-linkbutton" href="${ROUTE_HASH}" class="button-flat button-flat-mini sectionTitleTextButton" data-wo-home="all" title="Open Watch Orders">
-                    <h2 class="sectionTitle sectionTitle-cards">${HOME_TITLE}</h2>
+                <a is="emby-linkbutton" href="${ROUTE_HASH}" class="button-flat button-flat-mini sectionTitleTextButton" data-wo-home="all" title="${tr('Open Watch Orders')}">
+                    <h2 class="sectionTitle sectionTitle-cards">${homeTitle()}</h2>
                     <span class="material-icons chevron_right" aria-hidden="true"></span>
                 </a>
             </div>`;
@@ -886,7 +1028,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 line.className = lastLine.className.replace(/\bcardText-first\b/, '').trim();
                 line.classList.add('cardText-secondary', `${PREFIX}-orderline`);
                 // Same structure as Jellyfin's own lines (<bdi><a class="textActionButton">) so it lines up the same way.
-                line.innerHTML = `<bdi><a href="${esc(routeHash(order.Id))}" class="textActionButton" data-wo-home="open" title="Open this watch order">`
+                line.innerHTML = `<bdi><a href="${esc(routeHash(order.Id))}" class="textActionButton" data-wo-home="open" title="${tr('Open this watch order')}">`
                     + `<span class="material-icons format_list_numbered" aria-hidden="true"></span>`
                     + `${esc(order.Name)} · ${order.WatchedCount} of ${order.AvailableCount}</a></bdi>`;
                 lastLine.after(line);
@@ -899,15 +1041,15 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 remove.type = 'button';
                 remove.className = (menu?.className || 'cardOverlayButton cardOverlayButton-hover paper-icon-button-light').replace(/\bitemAction\b/, '').trim();
                 remove.dataset.woHome = 'remove';
-                remove.title = 'Remove from home screen';
-                remove.setAttribute('aria-label', `Remove ${order.Name} from your home screen`);
+                remove.title = tr('Remove from home screen');
+                remove.setAttribute('aria-label', tr('Remove {0} from your home screen', order.Name));
                 remove.innerHTML = '<span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover playlist_remove" aria-hidden="true"></span>';
                 buttons.insertBefore(remove, menu || null);
             }
 
             // Name the play button for screen readers: it plays this item and queues the rest of the order.
             card.querySelectorAll('[data-action="resume"], [data-action="play"]').forEach((play) => {
-                play.setAttribute('aria-label', `Play next in ${order.Name}`);
+                play.setAttribute('aria-label', tr('Play next in {0}', order.Name));
             });
         });
     }
@@ -934,10 +1076,10 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         strip.innerHTML = list.map((o) => {
             const item = homeItems.get(normaliseId(o.Next.ItemId));
             const img = thumbFor(item);
-            const nextText = item ? stepText({ Step: o.Next }, item) : { title: o.Next.DisplayName || o.Next.Label, sub: '' };
+            const nextText = item ? stepText({ Step: o.Next }, item) : { title: stepName(o.Next), sub: '' };
             return `
                 <div class="${PREFIX}-hcard" role="listitem" data-wo-order="${esc(o.Id)}">
-                    <button type="button" class="${PREFIX}-hcard-main" data-wo-home="open" aria-label="${esc(o.Name)}: up next, ${esc(nextText.title)}. ${o.WatchedCount} of ${o.AvailableCount} watched.">
+                    <button type="button" class="${PREFIX}-hcard-main" data-wo-home="open" aria-label="${tr('{0}: up next, {1}. {2} of {3} watched.', esc(o.Name), esc(nextText.title), o.WatchedCount, o.AvailableCount)}">
                         <span class="${PREFIX}-hcard-img" ${img ? `style="background-image:url('${esc(img)}')"` : ''}>
                             <span class="${PREFIX}-hcard-bar"><span style="width:${percent(o.WatchedCount, o.AvailableCount)}%"></span></span>
                         </span>
@@ -945,10 +1087,10 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                         <span class="${PREFIX}-hcard-sub">${esc(item?.Type === 'Episode' ? `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}` : item?.ProductionYear || '')}</span>
                         <span class="${PREFIX}-hcard-sub ${PREFIX}-orderline"><span class="material-icons format_list_numbered" aria-hidden="true"></span>${esc(o.Name)} · ${o.WatchedCount} of ${o.AvailableCount}</span>
                     </button>
-                    <button type="button" class="${PREFIX}-hcard-play" data-action="resume" aria-label="Play next in ${esc(o.Name)}" title="Play">
+                    <button type="button" class="${PREFIX}-hcard-play" data-action="resume" aria-label="${tr('Play next in {0}', esc(o.Name))}" title="${tr('Play')}">
                         <span class="material-icons play_arrow" aria-hidden="true"></span>
                     </button>
-                    <button type="button" class="${PREFIX}-hcard-remove" data-wo-home="remove" aria-label="Remove ${esc(o.Name)} from your home screen" title="Remove from home screen">
+                    <button type="button" class="${PREFIX}-hcard-remove" data-wo-home="remove" aria-label="${tr('Remove {0} from your home screen', esc(o.Name))}" title="${tr('Remove from home screen')}">
                         <span class="material-icons playlist_remove" aria-hidden="true"></span>
                     </button>
                 </div>`;
@@ -1012,7 +1154,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     /** The "Add to home screen" toggle on an order's card, spanning the width of the two buttons above it. */
     function homeButton(orderId, on) {
         return `<button is="emby-button" type="button" class="emby-button raised ${PREFIX}-card-home" data-wo="card-home" data-order="${esc(orderId)}"
-            aria-pressed="${!!on}"><span class="material-icons ${on ? 'check' : 'add'}" aria-hidden="true"></span><span>${on ? 'On your home screen' : 'Add to home screen'}</span></button>`;
+            aria-pressed="${!!on}"><span class="material-icons ${on ? 'check' : 'add'}" aria-hidden="true"></span><span>${on ? tr('On your home screen') : tr('Add to home screen')}</span></button>`;
     }
 
     /** Adds an order to, or removes it from, the home screen straight from its card. */
@@ -1069,10 +1211,10 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         } else if (action === 'remove' && orderId) {
             const summary = summaries?.find((o) => o.Id === orderId);
             const previous = summary?.HomeState || 'Default';
-            const name = summary?.Name || 'Watch order';
+            const name = summary?.Name || tr('Watch order');
             await setHomeState(orderId, 'Hidden');
             ensureHomeRow();
-            showToast(`Removed ${name} from your home screen.`, 'Undo', async () => {
+            showToast(tr('Removed {0} from your home screen.', name), tr('Undo'), async () => {
                 await setHomeState(orderId, previous === 'Hidden' ? 'Default' : previous);
                 await loadSummaries(true);
                 ensureHomeRow();
@@ -1162,8 +1304,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             view.className = `${PREFIX}-view padded-left padded-right`;
             view.innerHTML = `
                 <div class="${PREFIX}-bar">
-                    <a href="${ROUTE_HASH}" is="paper-icon-button-light" class="paper-icon-button-light" data-wo="back" aria-label="All watch orders" title="All watch orders" hidden><span class="material-icons arrow_back" aria-hidden="true"></span></a>
-                    <h1 id="${PREFIX}-title" tabindex="-1">Watch Orders</h1>
+                    <a href="${ROUTE_HASH}" is="paper-icon-button-light" class="paper-icon-button-light" data-wo="back" aria-label="${tr('All watch orders')}" title="${tr('All watch orders')}" hidden><span class="material-icons arrow_back" aria-hidden="true"></span></a>
+                    <h1 id="${PREFIX}-title" tabindex="-1">${label()}</h1>
                 </div>
                 <div class="${PREFIX}-body" aria-live="polite"></div>`;
             view.addEventListener('click', onViewClick);
@@ -1214,12 +1356,12 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     }
 
     function setLoading(title, showBack) {
-        setView(title, `<p class="${PREFIX}-secondary">Loading…</p>`, showBack);
+        setView(title, `<p class="${PREFIX}-secondary">${tr('Loading…')}</p>`, showBack);
     }
 
     function setError(title, message, retry, showBack) {
         setView(title, `<div class="${PREFIX}-error"><p>${esc(message)}</p>
-            <button is="emby-button" type="button" class="emby-button raised" data-wo="${retry}"><span>Try again</span></button></div>`, showBack);
+            <button is="emby-button" type="button" class="emby-button raised" data-wo="${retry}"><span>${tr('Try again')}</span></button></div>`, showBack);
     }
 
     /** True while the page is still showing `route` (the user may have moved on while something loaded). */
@@ -1227,7 +1369,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
 
     const percent = (done, total) => (total ? Math.round((100 * done) / total) : 0);
 
-    const timesText = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+    const timesText = (n) => (n === 1 ? tr('once') : n === 2 ? tr('twice') : tr('{0} times', n));
     function formatDate(iso) {
         const date = new Date(iso);
         return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1313,16 +1455,16 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
 
     function itemOrdersHtml(list) {
         const serverId = encodeURIComponent(api().serverId());
-        const link = (step) => `<a class="button-link" href="#/details?id=${encodeURIComponent(normaliseId(step.ItemId))}&serverId=${serverId}">${esc(step.DisplayName || step.Label)}</a>`;
+        const link = (step) => `<a class="button-link" href="#/details?id=${encodeURIComponent(normaliseId(step.ItemId))}&serverId=${serverId}">${esc(stepName(step))}</a>`;
         const rows = list.map((o) => {
             const single = !!o.After || o.Count === 1;
             const place = single
-                ? `No. ${o.Position} of ${o.Total}${o.Watched ? ' · watched' : ''}${o.Skipped ? ' · optional, skipped' : ''}`
-                : `${o.Count} ${o.Count === 1 ? 'entry' : 'entries'} in this order, from no. ${o.Position} of ${o.Total}`;
+                ? `${tr('No. {0} of {1}', o.Position, o.Total)}${o.Watched ? ` · ${tr('watched')}` : ''}${o.Skipped ? ` · ${tr('optional, skipped')}` : ''}`
+                : (o.Count === 1 ? tr('1 entry in this order, no. {0} of {1}', o.Position, o.Total) : tr('{0} entries in this order, from no. {1} of {2}', o.Count, o.Position, o.Total));
             const thenIsNext = o.After && o.Next && normaliseId(o.After.ItemId) === normaliseId(o.Next.ItemId);
-            const then = o.After ? ` · Then: ${link(o.After)}${thenIsNext ? ' (your next)' : ''}` : '';
-            const yours = !o.Next ? 'You\'ve finished this order'
-                : `You've watched ${o.WatchedCount} of ${o.AvailableCount}${thenIsNext ? '' : ` · Your next: ${link(o.Next)}`}`;
+            const then = o.After ? ` · ${tr('Then: {0}', link(o.After))}${thenIsNext ? ` (${tr('your next')})` : ''}` : '';
+            const yours = !o.Next ? tr('You\'ve finished this order')
+                : `${tr('You\'ve watched {0} of {1}', o.WatchedCount, o.AvailableCount)}${thenIsNext ? '' : ` · ${tr('Your next: {0}', link(o.Next))}`}`;
             return `
                 <div class="listItem listItem-border ${PREFIX}-itemorder">
                     <span class="material-icons listItemIcon listItemIcon-transparent format_list_numbered" aria-hidden="true"></span>
@@ -1330,15 +1472,15 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                         <div class="listItemBodyText"><a class="button-link ${PREFIX}-itemorder-name" href="${routeHash(o.OrderId)}">${esc(o.Name)}</a></div>
                         <div class="listItemBodyText secondary">${place}${then}</div>
                         <div class="listItemBodyText secondary">${yours}</div>
-                        ${progressBar(o.WatchedCount, o.AvailableCount, `${o.Name} progress`)}
+                        ${progressBar(o.WatchedCount, o.AvailableCount, tr('Progress through {0}', o.Name))}
                     </div>
                     <div class="${PREFIX}-itemorder-actions">
                         ${playButton(o)}
-                        <a class="raised emby-button" href="${routeHash(o.OrderId)}"><span>View order</span></a>
+                        <a class="raised emby-button" href="${routeHash(o.OrderId)}"><span>${tr('View order')}</span></a>
                     </div>
                 </div>`;
         }).join('');
-        return `<h2 class="sectionTitle padded-right">${list.length === 1 ? 'Part of a watch order' : 'Part of these watch orders'}</h2>
+        return `<h2 class="sectionTitle padded-right">${list.length === 1 ? tr('Part of a watch order') : tr('Part of these watch orders')}</h2>
             <div class="padded-right"><div class="paperList ${PREFIX}-itemorders-list">${rows}</div></div>`;
     }
 
@@ -1349,8 +1491,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
      */
     function playButton(o) {
         const started = o.Next && o.WatchedCount > 0;
-        const label = started ? 'Continue where you left off' : 'Play from the start';
-        const title = started ? `Plays your next: ${o.Next.DisplayName || o.Next.Label}` : o.Next ? '' : 'Starts a new watch-through';
+        const label = started ? tr('Continue where you left off') : tr('Play from the start');
+        const title = started ? tr('Plays your next: {0}', stepName(o.Next)) : o.Next ? '' : tr('Starts a new watch-through');
         return `<button is="emby-button" type="button" class="emby-button raised${started ? ' button-submit' : ''}" data-wo-item="play"
             data-order="${esc(o.OrderId)}" ${o.Next ? '' : 'data-fresh="true"'} ${title ? `title="${esc(title)}"` : ''}>
             <span class="material-icons ${started ? 'play_arrow' : 'replay'}" aria-hidden="true"></span><span>${label}</span></button>`;
@@ -1393,7 +1535,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     async function showList() {
         currentOrder = null;
         stopBackdrop();
-        setLoading(LABEL, false);
+        setLoading(label(), false);
         let list;
         try {
             list = await loadSummaries(true);
@@ -1404,11 +1546,11 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             return;
         }
         if (!list) {
-            setError(LABEL, 'Your watch orders couldn\'t be loaded.', 'retry-list', false);
+            setError(label(), tr('Your watch orders couldn\'t be loaded.'), 'retry-list', false);
             return;
         }
         if (list.length === 0) {
-            setView(LABEL, `<p class="${PREFIX}-empty ${PREFIX}-secondary">There are no watch orders for anything in your libraries yet.</p>`, false);
+            setView(label(), `<p class="${PREFIX}-empty ${PREFIX}-secondary">${tr('There are no watch orders for anything in your libraries yet.')}</p>`, false);
             return;
         }
 
@@ -1423,23 +1565,23 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             const started = o.WatchedCount > 0;
             const run = o.Run || {};
             const status = finished
-                ? `<span class="${PREFIX}-done"><span class="material-icons check playstatebutton-icon-played" aria-hidden="true"></span>Finished${run.TimesCompleted > 1 ? ` ${timesText(run.TimesCompleted)}` : ''}</span>`
-                : `${started ? 'Up next' : 'Starts with'}: <strong>${esc(o.Next.DisplayName || o.Next.Label)}</strong>`;
-            const playLabel = finished ? '' : started ? 'Continue' : 'Start';
-            const runText = run.Number > 1 ? ` · watch-through ${run.Number}` : '';
+                ? `<span class="${PREFIX}-done"><span class="material-icons check playstatebutton-icon-played" aria-hidden="true"></span>${tr('Finished')}${run.TimesCompleted > 1 ? ` ${timesText(run.TimesCompleted)}` : ''}</span>`
+                : `${started ? tr('Up next:') : tr('Starts with:')} <strong>${esc(stepName(o.Next))}</strong>`;
+            const playLabel = finished ? '' : started ? tr('Continue') : tr('Start');
+            const runText = run.Number > 1 ? ` · ${tr('watch-through {0}', run.Number)}` : '';
             return `
                 <article class="paperList ${PREFIX}-card">
                     <a class="${PREFIX}-card-art" href="${esc(routeHash(o.Id))}" tabindex="-1" aria-hidden="true" ${art ? `style="background-image:url('${esc(art)}')"` : ''}>
                         <span class="${PREFIX}-hcard-bar"><span style="width:${percent(o.WatchedCount, o.AvailableCount)}%"></span></span></a>
                     <h2>${esc(o.Name)}</h2>
                     ${o.Description ? `<p class="${PREFIX}-desc">${esc(o.Description)}</p>` : ''}
-                    ${progressBar(o.WatchedCount, o.AvailableCount, `Progress through ${o.Name}`)}
-                    <div class="${PREFIX}-count">${o.WatchedCount} of ${o.AvailableCount} watched${runText}${o.SkippedCount ? ` · ${o.SkippedCount} optional skipped` : ''}${o.TotalCount > o.AvailableCount ? ` · ${o.TotalCount - o.AvailableCount} not in your library` : ''}</div>
+                    ${progressBar(o.WatchedCount, o.AvailableCount, tr('Progress through {0}', o.Name))}
+                    <div class="${PREFIX}-count">${tr('{0} of {1} watched', o.WatchedCount, o.AvailableCount)}${runText}${o.SkippedCount ? ` · ${tr('{0} optional skipped', o.SkippedCount)}` : ''}${o.TotalCount > o.AvailableCount ? ` · ${tr('{0} not in your library', o.TotalCount - o.AvailableCount)}` : ''}</div>
                     <div class="${PREFIX}-next">${status}</div>
                     <div class="${PREFIX}-actions">
                         ${playLabel ? `<button is="emby-button" type="button" class="emby-button raised button-submit" data-wo="play-order" data-order="${esc(o.Id)}"><span class="material-icons play_arrow" aria-hidden="true"></span><span>${playLabel}</span></button>`
-                            : `<button is="emby-button" type="button" class="emby-button raised" data-wo="watch-again" data-order="${esc(o.Id)}"><span class="material-icons replay" aria-hidden="true"></span><span>Watch again</span></button>`}
-                        <a href="${esc(routeHash(o.Id))}" class="raised emby-button"><span>View order</span></a>
+                            : `<button is="emby-button" type="button" class="emby-button raised" data-wo="watch-again" data-order="${esc(o.Id)}"><span class="material-icons replay" aria-hidden="true"></span><span>${tr('Watch again')}</span></button>`}
+                        <a href="${esc(routeHash(o.Id))}" class="raised emby-button"><span>${tr('View order')}</span></a>
                         ${!finished && showHomeRow ? homeButton(o.Id, o.OnHomeScreen) : ''}
                     </div>
                 </article>`;
@@ -1447,10 +1589,10 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
 
         const autoplay = autoplayMode === 'Off' ? '' : `
             <div class="checkboxContainer checkboxContainer-withDescription ${PREFIX}-autoplay">
-                <label><input type="checkbox" is="emby-checkbox" data-wo="autoplay-follow" ${autoplayFollow ? 'checked' : ''}><span>Autoplay follows my watch orders</span></label>
-                <div class="fieldDescription checkboxFieldDescription">When something from an order you're following starts, the order's next item plays after it, instead of the next episode of the same series.</div>
+                <label><input type="checkbox" is="emby-checkbox" data-wo="autoplay-follow" ${autoplayFollow ? 'checked' : ''}><span>${tr('Autoplay follows my watch orders')}</span></label>
+                <div class="fieldDescription checkboxFieldDescription">${tr('When something from an order you\'re following starts, the order\'s next item plays after it, instead of the next episode of the same series.')}</div>
             </div>`;
-        setView(LABEL, `${autoplay}<div class="${PREFIX}-grid">${cards}</div>`, false);
+        setView(label(), `${autoplay}<div class="${PREFIX}-grid">${cards}</div>`, false);
     }
 
     /**
@@ -1476,7 +1618,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     }
 
     async function showOrder(orderId) {
-        const name = summaries?.find((s) => s.Id === orderId)?.Name || 'Watch order';
+        const name = summaries?.find((s) => s.Id === orderId)?.Name || tr('Watch order');
         currentOrder = null;
         searchText = '';
         stopBackdrop();
@@ -1486,7 +1628,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             order = await fetchOrder(orderId);
         } catch {
             if (stillOn(orderId)) {
-                setError(name, 'This order couldn\'t be loaded.', `retry-order:${orderId}`, true);
+                setError(name, tr('This order couldn\'t be loaded.'), `retry-order:${orderId}`, true);
             }
             return;
         }
@@ -1502,13 +1644,13 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
 
     function stepText(step, item) {
         if (!item) {
-            return { title: step.Step.Label, sub: 'Not in your library' };
+            return { title: stepName({ Label: step.Step.Label, Season: step.Step.Season }), sub: tr('Not in your library') };
         }
         if (item.Type === 'Episode') {
             const code = `S${pad(item.ParentIndexNumber)}E${pad(item.IndexNumber)}`;
             return { title: item.Name || code, sub: `${item.SeriesName || ''} · ${code}` };
         }
-        return { title: item.Name, sub: [item.ProductionYear, 'Film'].filter(Boolean).join(' · ') };
+        return { title: item.Name, sub: [item.ProductionYear, tr('Film')].filter(Boolean).join(' · ') };
     }
 
     function imageFor(item) {
@@ -1760,7 +1902,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         };
     }
 
-    const seasonName = (n) => (n === 0 ? 'Specials' : `Season ${n}`);
+    const seasonName = (n) => (n === 0 ? tr('Specials') : tr('Season {0}', n));
 
     /** Draws one film or episode row. */
     function stepRow(s, i, isNext, inSeason = false) {
@@ -1776,8 +1918,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const film = !isEpisode(s);
         const passed = s.Step.Position < (currentOrder.progress.Next?.Step.Position ?? Infinity);
         const tags = [
-            isNext ? `<span class="${PREFIX}-tag ${PREFIX}-tag-next">Up next</span>` : '',
-            s.Step.Optional ? `<span class="${PREFIX}-tag${s.Step.Recommended ? ` ${PREFIX}-tag-recommended` : ''}">${['Optional', s.Step.Recommended ? 'recommended' : '', skipped ? 'skipped' : ''].filter(Boolean).join(' · ')}</span>` : ''
+            isNext ? `<span class="${PREFIX}-tag ${PREFIX}-tag-next">${tr('Up next')}</span>` : '',
+            s.Step.Optional ? `<span class="${PREFIX}-tag${s.Step.Recommended ? ` ${PREFIX}-tag-recommended` : ''}">${[tr('Optional'), s.Step.Recommended ? tr('recommended') : '', skipped ? tr('skipped') : ''].filter(Boolean).join(' · ')}</span>` : ''
         ].join('');
         return `
             <li class="listItem ${PREFIX}-step ${PREFIX}-row${film ? ` ${PREFIX}-is-film` : ` ${PREFIX}-is-episode`}${isNext ? ` ${PREFIX}-is-next` : ''}${missing ? ` ${PREFIX}-is-missing` : ''}${skipped ? ` ${PREFIX}-is-skipped` : ''}${played ? ` ${PREFIX}-is-played` : ''}${passed ? ` ${PREFIX}-passed` : ''}" data-index="${i}"${isNext ? ` id="${PREFIX}-upnext"` : ''}>
@@ -1788,17 +1930,17 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 </div>
                 <div class="listItemBody ${PREFIX}-step-main">
                     <div class="listItemBodyText ${PREFIX}-step-title">${title}${tags ? ` <span class="${PREFIX}-tags">${tags}</span>` : ''}</div>
-                    <div class="listItemBodyText ${PREFIX}-step-sub ${PREFIX}-secondary">${esc(inSeason && item ? `S${pad(item.ParentIndexNumber)}E${pad(item.IndexNumber)}${item.RunTimeTicks ? ` · ${Math.round(item.RunTimeTicks / 600000000)} min` : ''}` : text.sub)}${resume ? ` · ${Math.round(resume)}% watched` : ''}</div>
+                    <div class="listItemBodyText ${PREFIX}-step-sub ${PREFIX}-secondary">${esc(inSeason && item ? `S${pad(item.ParentIndexNumber)}E${pad(item.IndexNumber)}${item.RunTimeTicks ? ` · ${Math.round(item.RunTimeTicks / 600000000)} min` : ''}` : text.sub)}${resume ? ` · ${tr('{0}% watched', Math.round(resume))}` : ''}</div>
                     ${s.Step.Note && currentOrder.progress.Steps[i - 1]?.Step.EntryIndex !== s.Step.EntryIndex ? `<div class="${PREFIX}-note ${PREFIX}-secondary">${esc(s.Step.Note)}</div>` : ''}
                 </div>
                 <div class="${PREFIX}-step-actions">
                     <button is="paper-icon-button-light" type="button" class="paper-icon-button-light" data-wo="toggle-played" data-index="${i}"
-                        aria-pressed="${played}" aria-label="Watched: ${esc(text.title)}"
-                        title="${played ? 'Watched. Select to mark as not watched' : 'Mark as watched'}" ${missing ? 'disabled' : ''}>
+                        aria-pressed="${played}" aria-label="${tr('Watched: {0}', esc(text.title))}"
+                        title="${played ? tr('Watched. Select to mark as not watched') : tr('Mark as watched')}" ${missing ? 'disabled' : ''}>
                         <span class="material-icons check ${played ? 'playstatebutton-icon-played' : 'playstatebutton-icon-unplayed'}" aria-hidden="true"></span>
                     </button>
                     <button is="paper-icon-button-light" type="button" class="paper-icon-button-light" data-wo="play-from" data-index="${i}"
-                        aria-label="Play from ${esc(text.title)}" title="Play from here" ${missing ? 'disabled' : ''}>
+                        aria-label="${tr('Play from {0}', esc(text.title))}" title="${tr('Play from here')}" ${missing ? 'disabled' : ''}>
                         <span class="material-icons play_arrow" aria-hidden="true"></span>
                     </button>
                 </div>
@@ -1813,22 +1955,22 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const season = item?.ParentIndexNumber ?? first.Step.Season;
         const series = item?.SeriesName || first.Step.Series || '';
         const numbers = block.steps.map((s) => itemFor(s)?.IndexNumber ?? s.Step.Episode).filter((n) => n != null);
-        const range = numbers.length ? `Episodes ${Math.min(...numbers)}–${Math.max(...numbers)}` : `${block.steps.length} episodes`;
+        const range = numbers.length ? tr('Episodes {0}–{1}', Math.min(...numbers), Math.max(...numbers)) : tr('{0} episodes', block.steps.length);
         const where = block.split ? `${seasonName(season)} · ${range}` : seasonName(season);
         const title = showSeries ? series : where;
         const c = counts(block.steps);
         const done = c.total > 0 && c.watched === c.total;
-        const subParts = [showSeries ? where : '', c.total ? `${c.watched} of ${c.total} watched` : c.skipped ? '' : 'Not in your library'];
+        const subParts = [showSeries ? where : '', c.total ? tr('{0} of {1} watched', c.watched, c.total) : c.skipped ? '' : tr('Not in your library')];
         if (c.skipped && !c.total) {
-            subParts.push(`Skipped: ${c.skipped === 1 ? 'optional' : `all ${c.skipped} optional`}`);
+            subParts.push(c.skipped === 1 ? tr('Skipped: optional') : tr('Skipped: all {0} optional', c.skipped));
         } else if (c.skipped) {
-            subParts.push(`${c.skipped} optional skipped`);
+            subParts.push(tr('{0} optional skipped', c.skipped));
         }
         const allOptional = c.optional === block.steps.length;
         const tags = [
-            block.steps.some((s) => s.Step.Position === nextPos) && !open ? `<span class="${PREFIX}-tag ${PREFIX}-tag-next">Up next inside</span>` : '',
-            allOptional ? `<span class="${PREFIX}-tag">Optional</span>` : c.optional ? `<span class="${PREFIX}-tag">${c.optional} optional</span>` : '',
-            c.recommended ? `<span class="${PREFIX}-tag ${PREFIX}-tag-recommended">${allOptional && c.recommended === c.optional ? 'Recommended' : `${c.recommended} recommended`}</span>` : ''
+            block.steps.some((s) => s.Step.Position === nextPos) && !open ? `<span class="${PREFIX}-tag ${PREFIX}-tag-next">${tr('Up next inside')}</span>` : '',
+            allOptional ? `<span class="${PREFIX}-tag">${tr('Optional')}</span>` : c.optional ? `<span class="${PREFIX}-tag">${tr('{0} optional', c.optional)}</span>` : '',
+            c.recommended ? `<span class="${PREFIX}-tag ${PREFIX}-tag-recommended">${allOptional && c.recommended === c.optional ? tr('Recommended') : tr('{0} recommended', c.recommended)}</span>` : ''
         ].join('');
         const poster = item?.SeriesId && item.SeriesPrimaryImageTag
             ? api().getScaledImageUrl(item.SeriesId, { type: 'Primary', maxWidth: 160, quality: 85, tag: item.SeriesPrimaryImageTag })
@@ -1836,7 +1978,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const label = `${showSeries ? `${series}, ` : ''}${where}`;
         const startAt = block.indexes[block.steps.findIndex((s) => s.Step.ItemId && !s.Played && !s.Skipped)] ?? block.indexes.find((i) => currentOrder.progress.Steps[i].Step.ItemId);
         const episodes = open
-            ? `<ol class="${PREFIX}-episodes" aria-label="${esc(label)} episodes">${block.steps.map((s, j) => (hideWatched && s.Played && s.Step.Position !== nextPos ? '' : stepRow(s, block.indexes[j], s.Step.Position === nextPos, true))).join('')}</ol>`
+            ? `<ol class="${PREFIX}-episodes" aria-label="${tr('Episodes of {0}', esc(label))}">${block.steps.map((s, j) => (hideWatched && s.Played && s.Step.Position !== nextPos ? '' : stepRow(s, block.indexes[j], s.Step.Position === nextPos, true))).join('')}</ol>`
             : '';
         return `
             <li class="${PREFIX}-group${open ? ` ${PREFIX}-open` : ''}${done ? ` ${PREFIX}-is-played` : ''}${block.steps.every((s) => s.Step.Position < (nextPos ?? Infinity)) ? ` ${PREFIX}-passed` : ''}${block.steps.some((s) => s.Step.Position === nextPos) ? ` ${PREFIX}-has-next` : ''}${c.total === 0 ? ` ${PREFIX}-is-missing` : ''}${allOptional && c.skipped === c.optional && c.optional ? ` ${PREFIX}-is-skipped` : ''}">
@@ -1846,15 +1988,15 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                     <div class="listItemBody ${PREFIX}-step-main">
                         <div class="listItemBodyText ${PREFIX}-step-title">${esc(title)}${tags ? ` <span class="${PREFIX}-tags">${tags}</span>` : ''}</div>
                         <div class="listItemBodyText ${PREFIX}-step-sub ${PREFIX}-secondary">${esc(subParts.filter(Boolean).join(' · '))}</div>
-                        ${c.total ? progressBar(c.watched, c.total, `${label}: watched`) : ''}
+                        ${c.total ? progressBar(c.watched, c.total, tr('{0}: watched', label)) : ''}
                         ${[...new Set(block.steps.map((s) => s.Step.Note).filter(Boolean))].map((note) => `<div class="${PREFIX}-note ${PREFIX}-secondary">${esc(note)}</div>`).join('')}
                     </div>
                     <div class="${PREFIX}-step-actions">
-                        ${done ? `<span class="material-icons check playstatebutton-icon-played ${PREFIX}-done-mark" role="img" aria-label="All watched"></span>` : ''}
+                        ${done ? `<span class="material-icons check playstatebutton-icon-played ${PREFIX}-done-mark" role="img" aria-label="${tr('All watched')}"></span>` : ''}
                         ${startAt != null ? `<button is="paper-icon-button-light" type="button" class="paper-icon-button-light" data-wo="play-from" data-index="${startAt}"
-                            aria-label="Play ${esc(label)}" title="${done ? 'Play from the start of these' : 'Play from the first one not watched'}"><span class="material-icons play_arrow" aria-hidden="true"></span></button>` : ''}
+                            aria-label="${tr('Play {0}', esc(label))}" title="${done ? tr('Play from the start of these') : tr('Play from the first one not watched')}"><span class="material-icons play_arrow" aria-hidden="true"></span></button>` : ''}
                         <button is="paper-icon-button-light" type="button" class="paper-icon-button-light" data-wo="group-toggle" data-group="${esc(block.key)}"
-                            aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} the episodes of ${esc(label)}" title="${open ? 'Hide episodes' : `Show ${block.steps.length} episodes`}">
+                            aria-expanded="${open}" aria-label="${open ? tr('Hide the episodes of {0}', esc(label)) : tr('Show the episodes of {0}', esc(label))}" title="${open ? tr('Hide episodes') : tr('Show {0} episodes', block.steps.length)}">
                             <span class="material-icons ${open ? 'expand_less' : 'expand_more'}" aria-hidden="true"></span></button>
                     </div>
                 </div>
@@ -1883,8 +2025,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 }
             });
             const shown = hits.slice(0, 200);
-            return `<p class="${PREFIX}-secondary ${PREFIX}-search-count" role="status">${hits.length ? `${hits.length} match${hits.length === 1 ? '' : 'es'}${hits.length > shown.length ? `, showing the first ${shown.length}` : ''}` : 'Nothing in this order matches.'}</p>
-                <ol class="${PREFIX}-rows" aria-label="Search results">${shown.join('')}</ol>`;
+            return `<p class="${PREFIX}-secondary ${PREFIX}-search-count" role="status">${hits.length ? `${hits.length === 1 ? tr('1 match') : tr('{0} matches', hits.length)}${hits.length > shown.length ? `, ${tr('showing the first {0}', shown.length)}` : ''}` : tr('Nothing in this order matches.')}</p>
+                <ol class="${PREFIX}-rows" aria-label="${tr('Search results')}">${shown.join('')}</ol>`;
         }
 
         const html = sections.map((section, index) => {
@@ -1909,11 +2051,11 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 return hideWatched && s.Played && s.Step.Position !== nextPos ? '' : stepRow(s, b.indexes[0], s.Step.Position === nextPos);
             }).join('') : '';
             const here = progress.Next && sectionOf(progress.Next) === index;
-            const body = open ? `<ol class="${PREFIX}-rows" aria-label="${esc(section.Name || 'Viewing order')}">${rows}</ol>` : '';
+            const body = open ? `<ol class="${PREFIX}-rows" aria-label="${esc(section.Name || tr('Viewing order'))}">${rows}</ol>` : '';
             if (!named) {
                 return `<section class="${PREFIX}-section ${PREFIX}-section-plain" data-section="${index}">${body}</section>`;
             }
-            const summary = [c.total ? (done ? 'Watched' : `${c.watched} of ${c.total} watched`) : c.skipped ? '' : 'Not in your library', c.skipped ? `${c.skipped} optional skipped` : '', here ? 'You\'re here' : '']
+            const summary = [c.total ? (done ? tr('Watched') : tr('{0} of {1} watched', c.watched, c.total)) : c.skipped ? '' : tr('Not in your library'), c.skipped ? tr('{0} optional skipped', c.skipped) : '', here ? tr('You\'re here') : '']
                 .filter(Boolean).join(' · ');
             return `
                 <section class="${PREFIX}-section${open ? ` ${PREFIX}-open` : ''}${done ? ` ${PREFIX}-is-played` : ''}" id="${PREFIX}-section-${index}" data-section="${index}">
@@ -1922,8 +2064,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                             <span class="material-icons ${open ? 'expand_more' : 'chevron_right'}" aria-hidden="true"></span>
                             <span class="${PREFIX}-section-name">${esc(section.Name)}</span>
                             <span class="${PREFIX}-section-summary ${PREFIX}-secondary">${esc(summary)}</span>
-                            ${c.total ? progressBar(c.watched, c.total, `${section.Name}: watched`) : ''}
-                            ${done ? `<span class="material-icons check playstatebutton-icon-played" role="img" aria-label="All watched"></span>` : ''}
+                            ${c.total ? progressBar(c.watched, c.total, tr('{0}: watched', section.Name)) : ''}
+                            ${done ? `<span class="material-icons check playstatebutton-icon-played" role="img" aria-label="${tr('All watched')}"></span>` : ''}
                         </button>
                     </h2>
                     ${body}
@@ -2079,23 +2221,22 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const needsChoice = !run.Chosen && watched > 0;
         const runParts = [];
         if (run.Number > 1 || run.Fresh) {
-            runParts.push(`Watch-through ${run.Number}${run.StartedAt ? `, started ${esc(formatDate(run.StartedAt))}` : ''}`);
+            runParts.push(run.StartedAt ? tr('Watch-through {0}, started {1}', run.Number, esc(formatDate(run.StartedAt))) : tr('Watch-through {0}', run.Number));
         }
         if (run.TimesCompleted > 0) {
-            runParts.push(`finished ${timesText(run.TimesCompleted)}`);
+            runParts.push(tr('finished {0}', timesText(run.TimesCompleted)));
         }
-        const runLine = runParts.length ? `<div class="${PREFIX}-count ${PREFIX}-run">${runParts.join(' · ').replace(/^f/, 'F')}</div>` : '';
+        const runLine = runParts.length ? `<div class="${PREFIX}-count ${PREFIX}-run">${runParts.join(' · ').replace(/^\p{Ll}/u, (c) => c.toUpperCase())}</div>` : '';
         const choice = needsChoice ? `
                 <div class="paperList ${PREFIX}-choice" role="group" aria-labelledby="${PREFIX}-choice-text">
-                    <p id="${PREFIX}-choice-text">You've already watched ${watched} of ${available} of these. Count them, or start a fresh
-                        watch-through from the beginning? Starting fresh doesn't change anything in your library.</p>
+                    <p id="${PREFIX}-choice-text">${tr('You\'ve already watched {0} of {1} of these. Count them, or start a fresh watch-through from the beginning? Starting fresh doesn\'t change anything in your library.', watched, available)}</p>
                     <div class="${PREFIX}-actions">
-                        <button is="emby-button" type="button" class="emby-button raised" data-wo="run-continue"><span>Count them</span></button>
-                        <button is="emby-button" type="button" class="emby-button raised" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>Start fresh</span></button>
+                        <button is="emby-button" type="button" class="emby-button raised" data-wo="run-continue"><span>${tr('Count them')}</span></button>
+                        <button is="emby-button" type="button" class="emby-button raised" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>${tr('Start fresh')}</span></button>
                     </div>
                 </div>` : '';
         const startOver = !needsChoice && watched > 0 && nextStep
-            ? `<button is="emby-button" type="button" class="emby-button raised" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>Start over</span></button>`
+            ? `<button is="emby-button" type="button" class="emby-button raised" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>${tr('Start over')}</span></button>`
             : '';
         const resume = nextItem?.UserData?.PlayedPercentage || 0;
         const nextThumb = thumbFor(nextItem);
@@ -2105,18 +2246,18 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                         ${resume ? `<div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:${Math.round(resume)}%"></div></div>` : ''}
                     </div>
                     <div class="${PREFIX}-nextcard-body">
-                        <div class="${PREFIX}-nextcard-label">${watched ? 'Up next' : 'Starts with'}</div>
+                        <div class="${PREFIX}-nextcard-label">${watched ? tr('Up next') : tr('Starts with')}</div>
                         <div class="${PREFIX}-nextcard-title">${esc(nextText.title)}</div>
-                        <div class="${PREFIX}-secondary ${PREFIX}-nextcard-sub">${esc(nextText.sub)}${resume ? ` · ${Math.round(resume)}% watched` : ''}</div>
+                        <div class="${PREFIX}-secondary ${PREFIX}-nextcard-sub">${esc(nextText.sub)}${resume ? ` · ${tr('{0}% watched', Math.round(resume))}` : ''}</div>
                         <button is="emby-button" type="button" class="emby-button raised button-submit" data-wo="play-from" data-index="${nextIndex}">
-                            <span class="material-icons play_arrow" aria-hidden="true"></span><span>${resume ? 'Resume' : watched ? 'Continue' : 'Start'}</span></button>
+                            <span class="material-icons play_arrow" aria-hidden="true"></span><span>${resume ? tr('Resume') : watched ? tr('Continue') : tr('Start')}</span></button>
                     </div>
                 </div>`
             : `
                 <div class="${PREFIX}-nextcard ${PREFIX}-nextcard-done">
                     <div class="${PREFIX}-nextcard-body">
-                        <span class="${PREFIX}-done"><span class="material-icons check playstatebutton-icon-played" aria-hidden="true"></span>You've finished this order.</span>
-                        ${watched > 0 ? `<button is="emby-button" type="button" class="emby-button raised button-submit" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>Watch again</span></button>` : ''}
+                        <span class="${PREFIX}-done"><span class="material-icons check playstatebutton-icon-played" aria-hidden="true"></span>${tr('You\'ve finished this order')}.</span>
+                        ${watched > 0 ? `<button is="emby-button" type="button" class="emby-button raised button-submit" data-wo="run-fresh"><span class="material-icons replay" aria-hidden="true"></span><span>${tr('Watch again')}</span></button>` : ''}
                     </div>
                 </div>`;
         const named = (progress.Sections || []).map((s, i) => ({ ...s, index: i })).filter((s) => s.Name);
@@ -2124,7 +2265,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         const tabs = named.length > 1 ? `<div class="${PREFIX}-tabs-list">${named.map((s) => {
             const sectionSteps = steps.filter((st) => sectionOf(st) === s.index);
             const c = counts(sectionSteps);
-            const status = s.index === here ? 'You\'re here' : c.total && c.watched === c.total ? 'Done' : '';
+            const status = s.index === here ? tr('You\'re here') : c.total && c.watched === c.total ? tr('Done') : '';
             return `<button type="button" class="${PREFIX}-tab${s.index === here ? ` ${PREFIX}-tab-here` : ''}" data-wo="tab" data-section="${s.index}"${s.index === here ? ' aria-current="step"' : ''}>${esc(s.Name)}${status ? `<span class="${PREFIX}-tab-status">${status}</span>` : ''}</button>`;
         }).join('')}</div>` : '';
 
@@ -2136,17 +2277,17 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                     <div class="${PREFIX}-hero-main">
                         <div class="${PREFIX}-hero-title" aria-hidden="true">${esc(progress.OrderName)}</div>
                         ${progress.OrderDescription ? `<p class="${PREFIX}-desc">${esc(progress.OrderDescription)}</p>` : ''}
-                        ${progressBar(watched, available, 'Progress')}
-                        <div class="${PREFIX}-count">${watched} of ${available} watched${progress.SkippedCount ? ` · ${progress.SkippedCount} optional skipped` : ''}${missingCount ? ` · ${missingCount} not in your library` : ''}</div>
+                        ${progressBar(watched, available, tr('Progress'))}
+                        <div class="${PREFIX}-count">${tr('{0} of {1} watched', watched, available)}${progress.SkippedCount ? ` · ${tr('{0} optional skipped', progress.SkippedCount)}` : ''}${missingCount ? ` · ${tr('{0} not in your library', missingCount)}` : ''}</div>
                         ${runLine}
                         ${choice}
                         <div class="${PREFIX}-toolbar">
                             ${startOver}
                             ${nextStep && showHomeRow ? `<button is="emby-button" type="button" class="emby-button raised" data-wo="toggle-home" aria-pressed="${progress.OnHomeScreen}">
-                                <span class="material-icons ${progress.OnHomeScreen ? 'check' : 'add'}" aria-hidden="true"></span><span>${progress.OnHomeScreen ? 'On your home screen' : 'Add to home screen'}</span></button>` : ''}
+                                <span class="material-icons ${progress.OnHomeScreen ? 'check' : 'add'}" aria-hidden="true"></span><span>${progress.OnHomeScreen ? tr('On your home screen') : tr('Add to home screen')}</span></button>` : ''}
                         </div>
                         <div class="${PREFIX}-toolbar ${PREFIX}-options">
-                            <label class="checkboxContainer"><input type="checkbox" is="emby-checkbox" data-wo="hide-watched" ${hideWatched ? 'checked' : ''}><span>Hide watched</span></label>
+                            <label class="checkboxContainer"><input type="checkbox" is="emby-checkbox" data-wo="hide-watched" ${hideWatched ? 'checked' : ''}><span>${tr('Hide watched')}</span></label>
                             ${optionalChoice(progress)}
                             ${playlistToggle(progress, !!nextStep)}
                         </div>
@@ -2154,14 +2295,14 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                     ${card}
                 </div>
             </div>
-            <div class="${PREFIX}-tabs" role="navigation" aria-label="Sections and search">
+            <div class="${PREFIX}-tabs" role="navigation" aria-label="${tr('Sections and search')}">
                 ${tabs}
-                <label class="${PREFIX}-search"><span class="material-icons search" aria-hidden="true"></span><span class="${PREFIX}-sr">Search this order</span>
-                    <input type="search" data-wo="search" placeholder="Search this order" value="${esc(searchText)}" autocomplete="off"></label>
+                <label class="${PREFIX}-search"><span class="material-icons search" aria-hidden="true"></span><span class="${PREFIX}-sr">${tr('Search this order')}</span>
+                    <input type="search" data-wo="search" placeholder="${tr('Search this order')}" value="${esc(searchText)}" autocomplete="off"></label>
             </div>`;
 
         setView(progress.OrderName, `${head}<div class="${PREFIX}-list"></div>
-            <button type="button" class="${PREFIX}-jump" data-wo="jump-next" hidden><span class="material-icons arrow_downward" aria-hidden="true"></span><span>Jump to Up next</span></button>`, true);
+            <button type="button" class="${PREFIX}-jump" data-wo="jump-next" hidden><span class="material-icons arrow_downward" aria-hidden="true"></span><span>${tr('Jump to Up next')}</span></button>`, true);
         view.classList.add(`${PREFIX}-order-view`);
         mountBackdrop(progress, items);
         renderList();
@@ -2175,18 +2316,18 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
         if (!progress.OptionalCount) {
             return '';
         }
-        const help = 'Optional entries are filler or side stories. Skipped ones don\'t count towards progress and aren\'t played automatically.';
+        const help = tr('Optional entries are filler or side stories. Skipped ones don\'t count towards progress and aren\'t played automatically.');
         if (!progress.RecommendedCount) {
             return `<label class="checkboxContainer" title="${help}">
-                <input type="checkbox" is="emby-checkbox" data-wo="skip-optional" ${progress.SkipOptional ? 'checked' : ''}><span>Skip optional entries (${progress.OptionalCount})</span></label>`;
+                <input type="checkbox" is="emby-checkbox" data-wo="skip-optional" ${progress.SkipOptional ? 'checked' : ''}><span>${tr('Skip optional entries ({0})', progress.OptionalCount)}</span></label>`;
         }
         const mode = progress.OptionalMode || (progress.SkipOptional ? 'SkipAll' : 'WatchAll');
         const option = (value, text) => `<option value="${value}"${mode === value ? ' selected' : ''}>${text}</option>`;
-        return `<label class="${PREFIX}-optmode" title="${help}"><span>Optional entries (${progress.OptionalCount})</span>
+        return `<label class="${PREFIX}-optmode" title="${help}"><span>${tr('Optional entries ({0})', progress.OptionalCount)}</span>
             <select class="emby-select-withcolor ${PREFIX}-optmode-select" data-wo="optional-mode">
-                ${option('WatchAll', 'Watch all')}
-                ${option('KeepRecommended', `Skip, but keep the ${progress.RecommendedCount} recommended`)}
-                ${option('SkipAll', 'Skip all')}
+                ${option('WatchAll', tr('Watch all'))}
+                ${option('KeepRecommended', tr('Skip, but keep the {0} recommended', progress.RecommendedCount))}
+                ${option('SkipAll', tr('Skip all'))}
             </select></label>`;
     }
 
@@ -2197,10 +2338,10 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
             return '';
         }
         const link = playlist.On && playlist.Id
-            ? `<a class="${PREFIX}-playlist-link button-link" href="#/details?id=${encodeURIComponent(normaliseId(playlist.Id))}&serverId=${encodeURIComponent(api().serverId())}">Open playlist</a>`
+            ? `<a class="${PREFIX}-playlist-link button-link" href="#/details?id=${encodeURIComponent(normaliseId(playlist.Id))}&serverId=${encodeURIComponent(api().serverId())}">${tr('Open playlist')}</a>`
             : '';
-        return `<span class="${PREFIX}-playlist"><label class="checkboxContainer" title="A playlist of what you have left, in order, kept up to date as you watch. Play it in any Jellyfin app to carry on.">
-                <input type="checkbox" is="emby-checkbox" data-wo="playlist" ${playlist.On ? 'checked' : ''}><span>Keep a playlist of what's left</span></label>${link}</span>`;
+        return `<span class="${PREFIX}-playlist"><label class="checkboxContainer" title="${tr('A playlist of what you have left, in order, kept up to date as you watch. Play it in any Jellyfin app to carry on.')}">
+                <input type="checkbox" is="emby-checkbox" data-wo="playlist" ${playlist.On ? 'checked' : ''}><span>${tr('Keep a playlist of what\'s left')}</span></label>${link}</span>`;
     }
 
     // --------------------------------------------------------------- actions
@@ -2325,8 +2466,8 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 openPage(orderId);
             }
             if (mode === 'Fresh') {
-                const name = progress.OrderName || 'this order';
-                showToast(`Started watch-through ${progress.Run?.Number || 1} of ${name}. Earlier viewing no longer counts here.`, 'Undo', async () => {
+                const name = progress.OrderName || tr('this order');
+                showToast(tr('Started watch-through {0} of {1}. Earlier viewing no longer counts here.', progress.Run?.Number || 1, name), tr('Undo'), async () => {
                     const restored = await postJson(`WatchOrder/Orders/${encodeURIComponent(orderId)}/Run/Undo`);
                     summariesAt = 0;
                     if (stillOn(orderId) && currentOrder) {
