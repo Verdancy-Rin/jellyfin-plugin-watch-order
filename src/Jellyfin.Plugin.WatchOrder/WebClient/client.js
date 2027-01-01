@@ -91,6 +91,7 @@
             'Start': 'Commencer',
             'watch-through {0}': 'visionnage n° {0}',
             '{0} of {1} watched': '{0} sur {1} vus',
+            '{0} of {1}': '{0} sur {1}',
             '{0} optional skipped': '{0} facultatif(s) ignoré(s)',
             '{0} not in your library': '{0} absent(s) de votre médiathèque',
             'Watch again': 'Revoir',
@@ -167,8 +168,11 @@
         }
     };
 
-    /** The language Jellyfin is shown in (the app sets it on the page), else the browser's. */
-    const language = () => (document.documentElement.getAttribute('lang') || navigator.language || 'en').toLowerCase().split('-')[0];
+    /** The locale Jellyfin is shown in (the app sets it on the page), else the browser's. */
+    const locale = () => document.documentElement.getAttribute('lang') || navigator.language || 'en';
+
+    /** The language Jellyfin is shown in, as a two-letter code. */
+    const language = () => locale().toLowerCase().split('-')[0];
 
     /** The text in the user's language, with {0}, {1}… replaced by the arguments. */
     const tr = (text, ...args) => (TEXTS[language()]?.[text] ?? text).replace(/\{(\d)\}/g, (_, i) => args[i] ?? '');
@@ -1030,7 +1034,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                 // Same structure as Jellyfin's own lines (<bdi><a class="textActionButton">) so it lines up the same way.
                 line.innerHTML = `<bdi><a href="${esc(routeHash(order.Id))}" class="textActionButton" data-wo-home="open" title="${tr('Open this watch order')}">`
                     + `<span class="material-icons format_list_numbered" aria-hidden="true"></span>`
-                    + `${esc(order.Name)} · ${order.WatchedCount} of ${order.AvailableCount}</a></bdi>`;
+                    + `${esc(order.Name)} · ${tr('{0} of {1}', order.WatchedCount, order.AvailableCount)}</a></bdi>`;
                 lastLine.after(line);
             }
 
@@ -1085,7 +1089,7 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
                         </span>
                         <span class="${PREFIX}-hcard-title">${esc(item?.Type === 'Episode' ? item.SeriesName : nextText.title)}</span>
                         <span class="${PREFIX}-hcard-sub">${esc(item?.Type === 'Episode' ? `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}` : item?.ProductionYear || '')}</span>
-                        <span class="${PREFIX}-hcard-sub ${PREFIX}-orderline"><span class="material-icons format_list_numbered" aria-hidden="true"></span>${esc(o.Name)} · ${o.WatchedCount} of ${o.AvailableCount}</span>
+                        <span class="${PREFIX}-hcard-sub ${PREFIX}-orderline"><span class="material-icons format_list_numbered" aria-hidden="true"></span>${esc(o.Name)} · ${tr('{0} of {1}', o.WatchedCount, o.AvailableCount)}</span>
                     </button>
                     <button type="button" class="${PREFIX}-hcard-play" data-action="resume" aria-label="${tr('Play next in {0}', esc(o.Name))}" title="${tr('Play')}">
                         <span class="material-icons play_arrow" aria-hidden="true"></span>
@@ -1372,7 +1376,16 @@ html.${PREFIX}-route #fallbackPage > :not(.${PREFIX}-view) { display: none !impo
     const timesText = (n) => (n === 1 ? tr('once') : n === 2 ? tr('twice') : tr('{0} times', n));
     function formatDate(iso) {
         const date = new Date(iso);
-        return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
+        const options = { day: 'numeric', month: 'short', year: 'numeric' };
+        try {
+            // In Jellyfin's language, like the rest of the page.
+            return date.toLocaleDateString(locale(), options);
+        } catch {
+            return date.toLocaleDateString(undefined, options);
+        }
     }
 
     /** Jellyfin's own progress bar (themes colour its fill), as an accessible progress bar. */

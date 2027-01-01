@@ -220,11 +220,17 @@ Done:
 
 ## Contributing
 
-Bug reports, fixes and new orders are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how, and what to expect. For questions, ideas, or to share an order you've made, use [Discussions](https://github.com/Verdancy-Rin/jellyfin-plugin-watch-order/discussions).
+Bug reports, fixes, translations and new orders are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how, and what to expect. For questions, ideas, or to share an order you've made, use [Discussions](https://github.com/Verdancy-Rin/jellyfin-plugin-watch-order/discussions).
+
+### Contributors
+
+Thank you to everyone who has helped make Watch Order better:
+
+- [jstrdvid](https://github.com/jstrdvid): the pages viewers see in Jellyfin's language, and the French translation ([#6](https://github.com/Verdancy-Rin/jellyfin-plugin-watch-order/pull/6)).
 
 ## How this was built
 
-Watch Order was designed and tested by Verdancy and written with the help of Claude, Anthropic's AI assistant. Every feature was tried on a real Jellyfin server before release, and over 200 automated tests run on every change. All the code is here to read. If something looks wrong, please open an issue.
+Watch Order was designed and tested by Verdancy and written with the help of Claude, Anthropic's AI assistant, with contributions from the [people above](#contributors). Every feature was tried on a real Jellyfin server before release, and over 200 automated tests run on every change. All the code is here to read. If something looks wrong, please open an issue.
 
 ## Licence
 
