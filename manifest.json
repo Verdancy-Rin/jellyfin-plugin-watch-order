@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Verdancy-Rin/jellyfin-plugin-watch-order/main/images/watch-order.png",
     "versions": [
       {
+        "version": "1.4.0.0",
+        "changelog": "- New: the pages viewers see follow the language Jellyfin is shown in, starting with French. Thanks to jstrdvid for the translation and the work behind it (#6). More languages are welcome: see TEXTS in WebClient/client.js.\n- New: updates for imported orders. Once a day the server checks each order imported from a link, or from a file that says where it's published (its source), for a newer version there, and the Dashboard offers Update when there is one. Nothing changes until you choose to, and if you've edited your copy you're asked before it's replaced.\n- Check straight away from Settings (Updates from links → Check now) or from an order's menu, which also says which version you have and when its link was last checked. A link that stops working is flagged on the order, with the reason.\n- The Updates available tile now shows just the orders with an update, and \"Update available\" on an order is a button.\n- New setting to turn the daily check off, and a \"Check watch orders for updates\" scheduled task.\n",
+        "targetAbi": "12.1.0.0",
+        "sourceUrl": "https://github.com/Verdancy-Rin/jellyfin-plugin-watch-order/releases/download/v1.4.0.0/watch-order_1.4.0.0.zip",
+        "checksum": "3ad61111b70138432ccf81cdb8d93ab2",
+        "timestamp": "2027-01-01T11:12:29Z"
+      },
+      {
         "version": "1.3.1.0",
         "changelog": "- Fixed: an order's ⋮ menu was cut off at the bottom of the Dashboard's list, hiding \"Delete order\" on the last order. It now opens upwards when there isn't room below.\n",
         "targetAbi": "12.1.0.0",
