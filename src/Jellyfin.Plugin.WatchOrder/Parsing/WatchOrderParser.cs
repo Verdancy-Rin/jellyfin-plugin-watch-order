@@ -149,6 +149,11 @@ public static partial class WatchOrderParser
                     break;
             }
 
+            if (e.EpisodeProviderIds.Count > 0 && e.Type != WatchOrderEntryType.Episode)
+            {
+                errors.Add($"{at}: episodeProviderIds only applies to a single episode (type \"episode\"); remove it, or split the entry into single episodes.");
+            }
+
             if (e.Recommended && !e.Optional)
             {
                 errors.Add($"{at}: recommended only applies to optional entries; add \"optional\": true, or remove recommended.");
@@ -189,7 +194,7 @@ public static partial class WatchOrderParser
                     break;
 
                 case WatchOrderEntryType.Episode:
-                    steps.Add(new WatchOrderStep(i, WatchOrderEntryType.Episode, e.Series, e.Year, e.Season, e.Episode, ids, e.Note));
+                    steps.Add(new WatchOrderStep(i, WatchOrderEntryType.Episode, e.Series, e.Year, e.Season, e.Episode, ids, e.Note, e.EpisodeProviderIds.Count > 0 ? e.EpisodeProviderIds : null));
                     break;
 
                 case WatchOrderEntryType.Episodes:

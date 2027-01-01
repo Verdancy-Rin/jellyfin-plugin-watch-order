@@ -37,6 +37,8 @@ Each user chooses per order what to do with optional entries: watch them all, sk
 
 Season `0` is Specials.
 
+An `episode` entry can also have `episodeProviderIds`: the episode's *own* ids, such as its TVDB or IMDb episode id (as opposed to `providerIds`, which are the series'). See [Matching](#matching) for what they do. Only single `episode` entries can have them.
+
 ## Sections
 
 Long orders can be split into sections, such as "Phase One" or "Season 2", which show as headings people can fold away. Give the entry that starts a section a `section` with its heading:
@@ -73,7 +75,12 @@ Each entry is matched to your library in this order:
 1. **Provider ids.** `providerIds` belong to the film, or to the *series* for episode entries. Keys are case-insensitive: `Tmdb`, `Imdb`, `Tvdb` (plus any other provider Jellyfin knows). This is the reliable option, so use it in orders you share. Collection ids such as `TmdbCollection` are ignored, because every film in a collection shares one and it would match the wrong film.
 2. **Title and year.** Used if no id matches and *Fall back to title and year* is on. The year may be off by one, because sources disagree on release years. These matches show as "matched by title" in the admin view so you can check them.
 
-Episode numbers follow your library's numbering, which comes from your metadata provider. If you use an alternative episode order (DVD, absolute), write the order using that numbering.
+For episodes, the series is found first (by its ids, or its name). Then:
+
+- **With `episodeProviderIds`**, the library episode that has one of those ids is used, whatever it's numbered. Numbering differs between sources (a two-part pilot counted as one episode or two, DVD and air order), so this keeps an order right on every server. If no episode has them, the episode at `season` and `episode` is used, unless that episode has an id of the same kind that differs: then it's known to be a different episode, and the entry shows as missing rather than pointing at the wrong one.
+- **Without them**, the episode at `season` and `episode` is used. Numbers follow your library's numbering, which comes from your metadata provider; if you use an alternative episode order (DVD, absolute), write the order using that numbering.
+
+Episodes added from your library in the order builder get their `episodeProviderIds` filled in automatically. Older plugin versions keep the field but match by number.
 
 ## Example
 
@@ -85,7 +92,8 @@ Episode numbers follow your library's numbering, which comes from your metadata 
     { "type": "movie", "title": "Some Film", "year": 2008, "providerIds": { "Tmdb": "12345" } },
     { "type": "season", "series": "Some Show", "season": 1 },
     { "type": "episodes", "series": "Some Show", "season": 2, "from": 1, "to": 4 },
-    { "type": "episode", "series": "Crossover Show", "season": 3, "episode": 8, "note": "Crossover part 2", "optional": true }
+    { "type": "episode", "series": "Crossover Show", "season": 3, "episode": 8, "note": "Crossover part 2", "optional": true },
+    { "type": "episode", "series": "Stargate SG-1", "year": 1997, "season": 1, "episode": 17, "providerIds": { "Tvdb": "72449" }, "episodeProviderIds": { "Tvdb": "85860", "Imdb": "tt0709157" } }
   ]
 }
 ```

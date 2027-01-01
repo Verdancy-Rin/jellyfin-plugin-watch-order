@@ -107,7 +107,7 @@ public class JellyfinLibraryLookup : ILibraryLookup
                 IncludeItemTypes = new[] { BaseItemKind.Episode },
                 SeriesPresentationUniqueKey = key,
                 IsVirtualItem = false,
-                DtoOptions = Bare()
+                DtoOptions = Bare(withProviderIds: true)
             });
 
             // Series in different libraries can share a key; keep this one's episodes when they say which they're in.
@@ -125,7 +125,7 @@ public class JellyfinLibraryLookup : ILibraryLookup
             AncestorIds = new[] { series.Id },
             Recursive = true,
             IsVirtualItem = false,
-            DtoOptions = Bare()
+            DtoOptions = Bare(withProviderIds: true)
         });
     }
 

@@ -1,7 +1,7 @@
 ---
 name: "Watch Order"
 guid: "760c9732-e114-481f-b6c9-5a2a169111c1"
-version: "1.4.0.0"
+version: "1.5.0.0"
 targetAbi: "12.1.0.0"
 framework: "net10.0"
 owner: "Verdancy-Rin"
@@ -16,8 +16,7 @@ imageUrl: "https://raw.githubusercontent.com/Verdancy-Rin/jellyfin-plugin-watch-
 artifacts:
   - "Jellyfin.Plugin.WatchOrder.dll"
 changelog: |
-  - New: the pages viewers see follow the language Jellyfin is shown in, starting with French. Thanks to jstrdvid for the translation and the work behind it (#6). More languages are welcome: see TEXTS in WebClient/client.js.
-  - New: updates for imported orders. Once a day the server checks each order imported from a link, or from a file that says where it's published (its source), for a newer version there, and the Dashboard offers Update when there is one. Nothing changes until you choose to, and if you've edited your copy you're asked before it's replaced.
-  - Check straight away from Settings (Updates from links → Check now) or from an order's menu, which also says which version you have and when its link was last checked. A link that stops working is flagged on the order, with the reason.
-  - The Updates available tile now shows just the orders with an update, and "Update available" on an order is a button.
-  - New setting to turn the daily check off, and a "Check watch orders for updates" scheduled task.
+  - New: episode entries can name the episode's own ids (episodeProviderIds, such as its TVDB or IMDb episode id). When your library's episodes have them, they pick the episode, so an order stays right on servers that number a show differently (a two-part pilot counted as one episode or two, DVD and air order). Thanks to nromyn for the suggestion (#7).
+  - An episode whose id shows it's a different episode from the one an entry names is no longer matched just because its number fits; the entry shows as missing instead.
+  - Episodes added from your library in the order builder get their ids filled in automatically, and the editor shows them beside each entry.
+  - Orders without episode ids match by season and episode number, exactly as before.

@@ -13,6 +13,7 @@ namespace Jellyfin.Plugin.WatchOrder.Models;
 /// <param name="Episode">Episode number for episode steps.</param>
 /// <param name="ProviderIds">Provider ids of the film or series.</param>
 /// <param name="Note">Optional note.</param>
+/// <param name="EpisodeProviderIds">The episode's own provider ids, for an episode step that has them.</param>
 public sealed record WatchOrderStep(
     int EntryIndex,
     WatchOrderEntryType Type,
@@ -21,7 +22,8 @@ public sealed record WatchOrderStep(
     int? Season,
     int? Episode,
     IReadOnlyDictionary<string, string> ProviderIds,
-    string? Note)
+    string? Note,
+    IReadOnlyDictionary<string, string>? EpisodeProviderIds = null)
 {
     /// <summary>Gets a human-readable label, e.g. <c>Andor S01E03</c>.</summary>
     public string Label => Type switch

@@ -60,23 +60,56 @@ public sealed class WatchOrderEntry
     public Dictionary<string, string> ProviderIds
     {
         get => _providerIds;
-        set
-        {
-            // System.Text.Json assigns a fresh dictionary, which would drop the case-insensitive comparer.
-            _providerIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (key, id) in value ?? new Dictionary<string, string>())
-            {
-                // Collection ids (e.g. TmdbCollection) are shared by every film in a collection,
-                // and Jellyfin matches on *any* id, so they would match the wrong film.
-                if (string.IsNullOrWhiteSpace(id) || key.Contains("Collection", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
+        set => _providerIds = Normalise(value);
+    }
 
-                var canonical = _knownProviders.FirstOrDefault(p => p.Equals(key, StringComparison.OrdinalIgnoreCase)) ?? key;
-                _providerIds[canonical] = id.Trim();
+    private Dictionary<string, string> _episodeProviderIds = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Gets or sets the episode's own provider ids, for an <see cref="WatchOrderEntryType.Episode"/> entry (e.g. its
+    /// TVDB and IMDb episode ids). When the library's episodes have them, they pick the episode, so the entry doesn't
+    /// depend on episode numbering, which can differ between sources (DVD and air order, a pilot counted as one episode
+    /// or two). Older plugin versions keep the field but match by season and episode number.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Dictionary<string, string> EpisodeProviderIds
+    {
+        get => _episodeProviderIds;
+        set => _episodeProviderIds = Normalise(value);
+    }
+
+    /// <summary>
+    /// Gets or sets <see cref="EpisodeProviderIds"/> as written in the file: left out when there are none, so orders
+    /// without them are saved exactly as before (and their copies don't count as edited).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("episodeProviderIds")]
+    public Dictionary<string, string>? EpisodeProviderIdsInFile
+    {
+        get => _episodeProviderIds.Count > 0 ? _episodeProviderIds : null;
+        set => _episodeProviderIds = Normalise(value);
+    }
+
+    /// <summary>
+    /// Case-insensitive keys, normalised to Jellyfin's provider names; blank ids and collection ids left out.
+    /// System.Text.Json assigns a fresh dictionary, which would drop the case-insensitive comparer.
+    /// </summary>
+    private static Dictionary<string, string> Normalise(Dictionary<string, string>? value)
+    {
+        var ids = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, id) in value ?? new Dictionary<string, string>())
+        {
+            // Collection ids (e.g. TmdbCollection) are shared by every film in a collection,
+            // and Jellyfin matches on *any* id, so they would match the wrong film.
+            if (string.IsNullOrWhiteSpace(id) || key.Contains("Collection", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
             }
+
+            var canonical = _knownProviders.FirstOrDefault(p => p.Equals(key, StringComparison.OrdinalIgnoreCase)) ?? key;
+            ids[canonical] = id.Trim();
         }
+
+        return ids;
     }
 
     /// <summary>Gets or sets an optional note shown beside the entry, e.g. "Filler, but sets up the finale".</summary>

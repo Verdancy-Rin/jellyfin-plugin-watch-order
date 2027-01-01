@@ -112,7 +112,7 @@ public class WatchOrderResolver
                 case WatchOrderEntryType.Episode:
                 {
                     var (series, status) = FindSeries(step, allowTitle, seriesCache, byId);
-                    var episode = series is null ? null : FindEpisodes(series, step.Season!.Value, step.Episode, episodeCache).FirstOrDefault();
+                    var episode = series is null ? null : FindEpisode(series, step, episodeCache);
                     Add(resolved, step, step.Label, episode, episode is null ? MatchStatus.Missing : status, optional);
                     break;
                 }
@@ -371,7 +371,47 @@ public class WatchOrderResolver
         return pairs.Count == 0 ? Array.Empty<BaseItem>() : _library.FindByProviderIds(kind, pairs);
     }
 
-    private List<BaseItem> FindEpisodes(BaseItem series, int season, int? episode, Dictionary<Guid, List<BaseItem>> cache)
+    /// <summary>
+    /// Finds an episode step's episode. With the episode's own ids, the library episode that has one of them wins,
+    /// wherever it's numbered. Otherwise it's the one at the step's season and episode number, unless that episode
+    /// has an id of the same kind that differs: numbering differs between sources (a pilot counted as one episode or
+    /// two, DVD and air order), so an episode known to be a different one is never matched by its number.
+    /// </summary>
+    private BaseItem? FindEpisode(BaseItem series, WatchOrderStep step, Dictionary<Guid, List<BaseItem>> cache)
+    {
+        var numbered = FindEpisodes(series, step.Season!.Value, step.Episode, cache);
+        if (step.EpisodeProviderIds is not { Count: > 0 } wanted)
+        {
+            return numbered.FirstOrDefault();
+        }
+
+        bool Same(string? id, string value) => string.Equals(id, value, StringComparison.OrdinalIgnoreCase);
+        var byId = FindEpisodes(series, null, null, cache)
+            .Where(e => wanted.Any(w => IdOf(e, w.Key) is { } id && Same(id, w.Value)))
+            .ToList();
+        if (byId.Count > 0)
+        {
+            // Several with the same id (a two-part pilot sharing one IMDb id, say): the one at the step's number, if it's among them.
+            return byId.FirstOrDefault(e => e.ParentIndexNumber == step.Season && e.IndexNumber == step.Episode) ?? byId[0];
+        }
+
+        return numbered.FirstOrDefault(e => !wanted.Any(w => IdOf(e, w.Key) is { } id && !Same(id, w.Value)));
+    }
+
+    private static string? IdOf(BaseItem item, string provider)
+    {
+        foreach (var (key, value) in item.ProviderIds ?? new Dictionary<string, string>())
+        {
+            if (string.Equals(key, provider, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(value))
+            {
+                return value.Trim();
+            }
+        }
+
+        return null;
+    }
+
+    private List<BaseItem> FindEpisodes(BaseItem series, int? season, int? episode, Dictionary<Guid, List<BaseItem>> cache)
     {
         if (!cache.TryGetValue(series.Id, out var all))
         {
@@ -380,8 +420,9 @@ public class WatchOrderResolver
         }
 
         return all
-            .Where(e => e.ParentIndexNumber == season && (episode is null || e.IndexNumber == episode))
-            .OrderBy(e => e.IndexNumber ?? int.MaxValue)
+            .Where(e => (season is null || e.ParentIndexNumber == season) && (episode is null || e.IndexNumber == episode))
+            .OrderBy(e => e.ParentIndexNumber ?? int.MaxValue)
+            .ThenBy(e => e.IndexNumber ?? int.MaxValue)
             .ToList();
     }
 }

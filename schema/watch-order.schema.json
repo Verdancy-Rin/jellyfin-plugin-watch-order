@@ -40,6 +40,16 @@
       },
       "additionalProperties": { "type": "string" }
     },
+    "episodeProviderIds": {
+      "type": "object",
+      "description": "The episode's own provider ids (e.g. its TVDB and IMDb episode ids), for an episode entry. When the library's episodes have them they pick the episode, so numbering that differs between sources doesn't matter. An episode at the entry's season and episode number whose id of the same kind differs isn't matched.",
+      "properties": {
+        "Imdb": { "type": "string", "pattern": "^tt\\d+$" },
+        "Tvdb": { "type": "string" },
+        "Tmdb": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
     "common": {
       "properties": {
         "year": { "type": "integer", "minimum": 1880 },
@@ -59,7 +69,7 @@
           "anyOf": [{ "required": ["title"] }, { "required": ["providerIds"] }]
         },
         {
-          "properties": { "type": { "const": "episode" }, "series": { "type": "string" }, "season": { "type": "integer", "minimum": 0 }, "episode": { "type": "integer", "minimum": 0 } },
+          "properties": { "type": { "const": "episode" }, "series": { "type": "string" }, "season": { "type": "integer", "minimum": 0 }, "episode": { "type": "integer", "minimum": 0 }, "episodeProviderIds": { "$ref": "#/$defs/episodeProviderIds" } },
           "required": ["season", "episode"],
           "anyOf": [{ "required": ["series"] }, { "required": ["providerIds"] }]
         },
